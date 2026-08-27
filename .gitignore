@@ -77,3 +77,8 @@ celerybeat.pid
 # Scratch and transient files
 scratch/
 .system_generated/
+
+# Generated and backup files
+*.zip
+*.bak
+*.before-*
