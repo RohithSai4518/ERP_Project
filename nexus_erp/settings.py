@@ -123,6 +123,10 @@ if 'sqlite3' in DB_ENGINE:
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
             'NAME': DB_NAME,
+            'OPTIONS': {
+                'timeout': 20,  # Increased timeout for better performance
+                'journal_mode': 'WAL',  # Write-Ahead Logging for better concurrency
+            }
         }
     }
 else:
@@ -134,6 +138,11 @@ else:
             'PASSWORD': os.getenv('DB_PASSWORD', 'erp_password'),
             'HOST': os.getenv('DB_HOST', 'localhost'),
             'PORT': os.getenv('DB_PORT', '5432'),
+            'OPTIONS': {
+                'connect_timeout': 10,
+                'sslmode': 'require',  # Enforce SSL for production
+            },
+            'CONN_MAX_AGE': 600,  # Persistent connections for better performance
         }
     }
 
