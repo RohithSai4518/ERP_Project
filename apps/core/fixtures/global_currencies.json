@@ -1,0 +1,122 @@
+[
+  {
+    "model": "organization.currency",
+    "pk": 1,
+    "fields": {
+      "code": "USD",
+      "name": "US Dollar",
+      "symbol": "$",
+      "exchange_rate_to_base": "1.000000",
+      "is_base": true,
+      "is_active": true
+    }
+  },
+  {
+    "model": "organization.currency",
+    "pk": 2,
+    "fields": {
+      "code": "EUR",
+      "name": "Euro",
+      "symbol": "€",
+      "exchange_rate_to_base": "1.085000",
+      "is_base": false,
+      "is_active": true
+    }
+  },
+  {
+    "model": "organization.currency",
+    "pk": 3,
+    "fields": {
+      "code": "GBP",
+      "name": "British Pound Sterling",
+      "symbol": "£",
+      "exchange_rate_to_base": "1.275000",
+      "is_base": false,
+      "is_active": true
+    }
+  },
+  {
+    "model": "organization.currency",
+    "pk": 4,
+    "fields": {
+      "code": "CAD",
+      "name": "Canadian Dollar",
+      "symbol": "CA$",
+      "exchange_rate_to_base": "0.735000",
+      "is_base": false,
+      "is_active": true
+    }
+  },
+  {
+    "model": "organization.currency",
+    "pk": 5,
+    "fields": {
+      "code": "JPY",
+      "name": "Japanese Yen",
+      "symbol": "¥",
+      "exchange_rate_to_base": "0.006700",
+      "is_base": false,
+      "is_active": true
+    }
+  },
+  {
+    "model": "organization.currency",
+    "pk": 6,
+    "fields": {
+      "code": "AUD",
+      "name": "Australian Dollar",
+      "symbol": "A$",
+      "exchange_rate_to_base": "0.660000",
+      "is_base": false,
+      "is_active": true
+    }
+  },
+  {
+    "model": "organization.currency",
+    "pk": 7,
+    "fields": {
+      "code": "CHF",
+      "name": "Swiss Franc",
+      "symbol": "CHF",
+      "exchange_rate_to_base": "1.120000",
+      "is_base": false,
+      "is_active": true
+    }
+  },
+  {
+    "model": "organization.currency",
+    "pk": 8,
+    "fields": {
+      "code": "SGD",
+      "name": "Singapore Dollar",
+      "symbol": "S$",
+      "exchange_rate_to_base": "0.745000",
+      "is_base": false,
+      "is_active": true
+    }
+  },
+  {
+    "model": "organization.currency",
+    "pk": 9,
+    "fields": {
+      "code": "HKD",
+      "name": "Hong Kong Dollar",
+      "symbol": "HK$",
+      "exchange_rate_to_base": "0.128000",
+      "is_base": false,
+      "is_active": true
+    }
+  },
+  {
+    "model": "organization.currency",
+    "pk": 10,
+    "fields": {
+      "code": "INR",
+      "name": "Indian Rupee",
+      "symbol": "₹",
+      "exchange_rate_to_base": "0.012000",
+      "is_base": false,
+      "is_active": true
+    }
+  }
+]

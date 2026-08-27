@@ -1,0 +1,146 @@
+[
+  {
+    "model": "organization.taxrate",
+    "pk": 1,
+    "fields": {
+      "name": "United States - New York State & Local Sales Tax",
+      "code": "TAX-US-NY",
+      "rate_percent": "8.8750",
+      "is_sales_tax": true,
+      "is_compound": false,
+      "is_active": true
+    }
+  },
+  {
+    "model": "organization.taxrate",
+    "pk": 2,
+    "fields": {
+      "name": "United States - California State & District Tax",
+      "code": "TAX-US-CA",
+      "rate_percent": "9.5000",
+      "is_sales_tax": true,
+      "is_compound": false,
+      "is_active": true
+    }
+  },
+  {
+    "model": "organization.taxrate",
+    "pk": 3,
+    "fields": {
+      "name": "United States - Texas State & Municipal Tax",
+      "code": "TAX-US-TX",
+      "rate_percent": "8.2500",
+      "is_sales_tax": true,
+      "is_compound": false,
+      "is_active": true
+    }
+  },
+  {
+    "model": "organization.taxrate",
+    "pk": 4,
+    "fields": {
+      "name": "United States - Washington State Retail Tax",
+      "code": "TAX-US-WA",
+      "rate_percent": "10.2500",
+      "is_sales_tax": true,
+      "is_compound": false,
+      "is_active": true
+    }
+  },
+  {
+    "model": "organization.taxrate",
+    "pk": 5,
+    "fields": {
+      "name": "United States - Illinois Chicago Cook County Tax",
+      "code": "TAX-US-IL",
+      "rate_percent": "10.2500",
+      "is_sales_tax": true,
+      "is_compound": false,
+      "is_active": true
+    }
+  },
+  {
+    "model": "organization.taxrate",
+    "pk": 6,
+    "fields": {
+      "name": "United Kingdom - Standard Value Added Tax (VAT)",
+      "code": "TAX-UK-VAT20",
+      "rate_percent": "20.0000",
+      "is_sales_tax": false,
+      "is_compound": false,
+      "is_active": true
+    }
+  },
+  {
+    "model": "organization.taxrate",
+    "pk": 7,
+    "fields": {
+      "name": "Germany - Standard Mehrwertsteuer (MwSt / VAT)",
+      "code": "TAX-DE-VAT19",
+      "rate_percent": "19.0000",
+      "is_sales_tax": false,
+      "is_compound": false,
+      "is_active": true
+    }
+  },
+  {
+    "model": "organization.taxrate",
+    "pk": 8,
+    "fields": {
+      "name": "France - Standard Taxe sur la Valeur Ajoutée (TVA)",
+      "code": "TAX-FR-VAT20",
+      "rate_percent": "20.0000",
+      "is_sales_tax": false,
+      "is_compound": false,
+      "is_active": true
+    }
+  },
+  {
+    "model": "organization.taxrate",
+    "pk": 9,
+    "fields": {
+      "name": "Australia - Goods and Services Tax (GST)",
+      "code": "TAX-AU-GST10",
+      "rate_percent": "10.0000",
+      "is_sales_tax": false,
+      "is_compound": false,
+      "is_active": true
+    }
+  },
+  {
+    "model": "organization.taxrate",
+    "pk": 10,
+    "fields": {
+      "name": "Singapore - Goods and Services Tax (GST)",
+      "code": "TAX-SG-GST09",
+      "rate_percent": "9.0000",
+      "is_sales_tax": false,
+      "is_compound": false,
+      "is_active": true
+    }
+  },
+  {
+    "model": "organization.taxrate",
+    "pk": 11,
+    "fields": {
+      "name": "Canada - Ontario Harmonized Sales Tax (HST)",
+      "code": "TAX-CA-HST13",
+      "rate_percent": "13.0000",
+      "is_sales_tax": true,
+      "is_compound": false,
+      "is_active": true
+    }
+  },
+  {
+    "model": "organization.taxrate",
+    "pk": 12,
+    "fields": {
+      "name": "India - Integrated Goods & Services Tax (IGST 18%)",
+      "code": "TAX-IN-GST18",
+      "rate_percent": "18.0000",
+      "is_sales_tax": false,
+      "is_compound": false,
+      "is_active": true
+    }
+  }
+]

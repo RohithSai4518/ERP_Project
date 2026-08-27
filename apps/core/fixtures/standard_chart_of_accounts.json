@@ -1,0 +1,302 @@
+[
+  {
+    "model": "accounting.account",
+    "pk": 1,
+    "fields": {
+      "company": 1,
+      "code": "1010",
+      "name": "Operating Cash Vault",
+      "account_type": "ASSET",
+      "subtype": "CASH_BANK",
+      "currency": 1,
+      "balance_debit": "100000.00",
+      "balance_credit": "0.00",
+      "is_active": true
+    }
+  },
+  {
+    "model": "accounting.account",
+    "pk": 2,
+    "fields": {
+      "company": 1,
+      "code": "1020",
+      "name": "JPMorgan Chase Operating Checking",
+      "account_type": "ASSET",
+      "subtype": "CASH_BANK",
+      "currency": 1,
+      "balance_debit": "750000.00",
+      "balance_credit": "0.00",
+      "is_active": true
+    }
+  },
+  {
+    "model": "accounting.account",
+    "pk": 3,
+    "fields": {
+      "company": 1,
+      "code": "1030",
+      "name": "Silicon Valley Bank Treasury Money Market",
+      "account_type": "ASSET",
+      "subtype": "CASH_BANK",
+      "currency": 1,
+      "balance_debit": "1500000.00",
+      "balance_credit": "0.00",
+      "is_active": true
+    }
+  },
+  {
+    "model": "accounting.account",
+    "pk": 4,
+    "fields": {
+      "company": 1,
+      "code": "1100",
+      "name": "Trade Accounts Receivable (A/R)",
+      "account_type": "ASSET",
+      "subtype": "ACCOUNTS_RECEIVABLE",
+      "currency": 1,
+      "balance_debit": "350000.00",
+      "balance_credit": "0.00",
+      "is_active": true
+    }
+  },
+  {
+    "model": "accounting.account",
+    "pk": 5,
+    "fields": {
+      "company": 1,
+      "code": "1190",
+      "name": "Allowance for Doubtful Accounts (Contra-Asset)",
+      "account_type": "ASSET",
+      "subtype": "ACCOUNTS_RECEIVABLE",
+      "currency": 1,
+      "balance_debit": "0.00",
+      "balance_credit": "15000.00",
+      "is_active": true
+    }
+  },
+  {
+    "model": "accounting.account",
+    "pk": 6,
+    "fields": {
+      "company": 1,
+      "code": "1200",
+      "name": "Finished Goods Merchandise Inventory",
+      "account_type": "ASSET",
+      "subtype": "INVENTORY",
+      "currency": 1,
+      "balance_debit": "420000.00",
+      "balance_credit": "0.00",
+      "is_active": true
+    }
+  },
+  {
+    "model": "accounting.account",
+    "pk": 7,
+    "fields": {
+      "company": 1,
+      "code": "1210",
+      "name": "Raw Materials & Assembly Components Inventory",
+      "account_type": "ASSET",
+      "subtype": "INVENTORY",
+      "currency": 1,
+      "balance_debit": "180000.00",
+      "balance_credit": "0.00",
+      "is_active": true
+    }
+  },
+  {
+    "model": "accounting.account",
+    "pk": 8,
+    "fields": {
+      "company": 1,
+      "code": "1500",
+      "name": "Data Center Hardware & Server Racks",
+      "account_type": "ASSET",
+      "subtype": "FIXED_ASSET",
+      "currency": 1,
+      "balance_debit": "650000.00",
+      "balance_credit": "0.00",
+      "is_active": true
+    }
+  },
+  {
+    "model": "accounting.account",
+    "pk": 9,
+    "fields": {
+      "company": 1,
+      "code": "1510",
+      "name": "Accumulated Depreciation - Servers (Contra-Asset)",
+      "account_type": "ASSET",
+      "subtype": "ACCUMULATED_DEPRECIATION",
+      "currency": 1,
+      "balance_debit": "0.00",
+      "balance_credit": "130000.00",
+      "is_active": true
+    }
+  },
+  {
+    "model": "accounting.account",
+    "pk": 10,
+    "fields": {
+      "company": 1,
+      "code": "2010",
+      "name": "Trade Accounts Payable (A/P)",
+      "account_type": "LIABILITY",
+      "subtype": "ACCOUNTS_PAYABLE",
+      "currency": 1,
+      "balance_debit": "0.00",
+      "balance_credit": "280000.00",
+      "is_active": true
+    }
+  },
+  {
+    "model": "accounting.account",
+    "pk": 11,
+    "fields": {
+      "company": 1,
+      "code": "2110",
+      "name": "Accrued Employee Payroll Withholdings Payable",
+      "account_type": "LIABILITY",
+      "subtype": "ACCOUNTS_PAYABLE",
+      "currency": 1,
+      "balance_debit": "0.00",
+      "balance_credit": "65000.00",
+      "is_active": true
+    }
+  },
+  {
+    "model": "accounting.account",
+    "pk": 12,
+    "fields": {
+      "company": 1,
+      "code": "2200",
+      "name": "Sales & VAT Taxes Collected Payable",
+      "account_type": "LIABILITY",
+      "subtype": "ACCOUNTS_PAYABLE",
+      "currency": 1,
+      "balance_debit": "0.00",
+      "balance_credit": "45000.00",
+      "is_active": true
+    }
+  },
+  {
+    "model": "accounting.account",
+    "pk": 13,
+    "fields": {
+      "company": 1,
+      "code": "3010",
+      "name": "Common Stock & Paid-In Capital",
+      "account_type": "EQUITY",
+      "subtype": "EQUITY_COMMON",
+      "currency": 1,
+      "balance_debit": "0.00",
+      "balance_credit": "2500000.00",
+      "is_active": true
+    }
+  },
+  {
+    "model": "accounting.account",
+    "pk": 14,
+    "fields": {
+      "company": 1,
+      "code": "3020",
+      "name": "Retained Earnings - Cumulative Prior Years",
+      "account_type": "EQUITY",
+      "subtype": "EQUITY_RETAINED",
+      "currency": 1,
+      "balance_debit": "0.00",
+      "balance_credit": "685000.00",
+      "is_active": true
+    }
+  },
+  {
+    "model": "accounting.account",
+    "pk": 15,
+    "fields": {
+      "company": 1,
+      "code": "4010",
+      "name": "Enterprise Software & Cloud Licensing Revenue",
+      "account_type": "REVENUE",
+      "subtype": "OPERATING_REVENUE",
+      "currency": 1,
+      "balance_debit": "0.00",
+      "balance_credit": "850000.00",
+      "is_active": true
+    }
+  },
+  {
+    "model": "accounting.account",
+    "pk": 16,
+    "fields": {
+      "company": 1,
+      "code": "4020",
+      "name": "Data Center Hardware & Equipment Sales",
+      "account_type": "REVENUE",
+      "subtype": "OPERATING_REVENUE",
+      "currency": 1,
+      "balance_debit": "0.00",
+      "balance_credit": "620000.00",
+      "is_active": true
+    }
+  },
+  {
+    "model": "accounting.account",
+    "pk": 17,
+    "fields": {
+      "company": 1,
+      "code": "5010",
+      "name": "Cost of Goods Sold (COGS) - Hardware & Assemblies",
+      "account_type": "EXPENSE",
+      "subtype": "COST_OF_GOODS_SOLD",
+      "currency": 1,
+      "balance_debit": "410000.00",
+      "balance_credit": "0.00",
+      "is_active": true
+    }
+  },
+  {
+    "model": "accounting.account",
+    "pk": 18,
+    "fields": {
+      "company": 1,
+      "code": "6010",
+      "name": "Salaries & Engineering Wages Expense",
+      "account_type": "EXPENSE",
+      "subtype": "OPERATING_EXPENSE",
+      "currency": 1,
+      "balance_debit": "380000.00",
+      "balance_credit": "0.00",
+      "is_active": true
+    }
+  },
+  {
+    "model": "accounting.account",
+    "pk": 19,
+    "fields": {
+      "company": 1,
+      "code": "6100",
+      "name": "Office Facilities Rent & Data Center Colocation",
+      "account_type": "EXPENSE",
+      "subtype": "OPERATING_EXPENSE",
+      "currency": 1,
+      "balance_debit": "75000.00",
+      "balance_credit": "0.00",
+      "is_active": true
+    }
+  },
+  {
+    "model": "accounting.account",
+    "pk": 20,
+    "fields": {
+      "company": 1,
+      "code": "6500",
+      "name": "Depreciation & Amortization Expense",
+      "account_type": "EXPENSE",
+      "subtype": "OPERATING_EXPENSE",
+      "currency": 1,
+      "balance_debit": "45000.00",
+      "balance_credit": "0.00",
+      "is_active": true
+    }
+  }
+]

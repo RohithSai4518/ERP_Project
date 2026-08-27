@@ -1,0 +1,59 @@
+[
+  {
+    "country_code": "US",
+    "country_name": "United States",
+    "currency_code": "USD",
+    "default_tax_rate_code": "TAX-US-NY",
+    "states": [
+      {"code": "NY", "name": "New York", "timezone": "America/New_York"},
+      {"code": "CA", "name": "California", "timezone": "America/Los_Angeles"},
+      {"code": "TX", "name": "Texas", "timezone": "America/Chicago"},
+      {"code": "WA", "name": "Washington", "timezone": "America/Los_Angeles"},
+      {"code": "IL", "name": "Illinois", "timezone": "America/Chicago"},
+      {"code": "FL", "name": "Florida", "timezone": "America/New_York"},
+      {"code": "MA", "name": "Massachusetts", "timezone": "America/New_York"}
+    ]
+  },
+  {
+    "country_code": "GB",
+    "country_name": "United Kingdom",
+    "currency_code": "GBP",
+    "default_tax_rate_code": "TAX-UK-VAT20",
+    "states": [
+      {"code": "ENG", "name": "England", "timezone": "Europe/London"},
+      {"code": "SCT", "name": "Scotland", "timezone": "Europe/London"},
+      {"code": "WLS", "name": "Wales", "timezone": "Europe/London"}
+    ]
+  },
+  {
+    "country_code": "DE",
+    "country_name": "Germany",
+    "currency_code": "EUR",
+    "default_tax_rate_code": "TAX-DE-VAT19",
+    "states": [
+      {"code": "BY", "name": "Bavaria", "timezone": "Europe/Berlin"},
+      {"code": "BE", "name": "Berlin", "timezone": "Europe/Berlin"},
+      {"code": "NW", "name": "North Rhine-Westphalia", "timezone": "Europe/Berlin"}
+    ]
+  },
+  {
+    "country_code": "AU",
+    "country_name": "Australia",
+    "currency_code": "AUD",
+    "default_tax_rate_code": "TAX-AU-GST10",
+    "states": [
+      {"code": "NSW", "name": "New South Wales", "timezone": "Australia/Sydney"},
+      {"code": "VIC", "name": "Victoria", "timezone": "Australia/Melbourne"},
+      {"code": "QLD", "name": "Queensland", "timezone": "Australia/Brisbane"}
+    ]
+  },
+  {
+    "country_code": "SG",
+    "country_name": "Singapore",
+    "currency_code": "SGD",
+    "default_tax_rate_code": "TAX-SG-GST09",
+    "states": [
+      {"code": "SG", "name": "Singapore Central", "timezone": "Asia/Singapore"}
+    ]
+  }
+]

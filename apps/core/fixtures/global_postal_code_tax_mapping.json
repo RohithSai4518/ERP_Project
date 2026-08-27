@@ -1,0 +1,12 @@
+[
+  {"postal_code": "10001", "city": "New York", "state": "NY", "county": "New York County", "state_tax_rate": "0.0400", "county_tax_rate": "0.0450", "city_tax_rate": "0.00375", "combined_tax_rate": "0.08875"},
+  {"postal_code": "10021", "city": "New York", "state": "NY", "county": "New York County", "state_tax_rate": "0.0400", "county_tax_rate": "0.0450", "city_tax_rate": "0.00375", "combined_tax_rate": "0.08875"},
+  {"postal_code": "94102", "city": "San Francisco", "state": "CA", "county": "San Francisco", "state_tax_rate": "0.0600", "county_tax_rate": "0.0125", "city_tax_rate": "0.0125", "combined_tax_rate": "0.08500"},
+  {"postal_code": "94105", "city": "San Francisco", "state": "CA", "county": "San Francisco", "state_tax_rate": "0.0600", "county_tax_rate": "0.0125", "city_tax_rate": "0.0125", "combined_tax_rate": "0.08500"},
+  {"postal_code": "90210", "city": "Beverly Hills", "state": "CA", "county": "Los Angeles", "state_tax_rate": "0.0600", "county_tax_rate": "0.0225", "city_tax_rate": "0.0125", "combined_tax_rate": "0.09500"},
+  {"postal_code": "77002", "city": "Houston", "state": "TX", "county": "Harris", "state_tax_rate": "0.0625", "county_tax_rate": "0.0100", "city_tax_rate": "0.0100", "combined_tax_rate": "0.08250"},
+  {"postal_code": "75001", "city": "Dallas", "state": "TX", "county": "Dallas", "state_tax_rate": "0.0625", "county_tax_rate": "0.0100", "city_tax_rate": "0.0100", "combined_tax_rate": "0.08250"},
+  {"postal_code": "98101", "city": "Seattle", "state": "WA", "county": "King", "state_tax_rate": "0.0650", "county_tax_rate": "0.0200", "city_tax_rate": "0.0175", "combined_tax_rate": "0.10250"},
+  {"postal_code": "60601", "city": "Chicago", "state": "IL", "county": "Cook", "state_tax_rate": "0.0625", "county_tax_rate": "0.0175", "city_tax_rate": "0.0225", "combined_tax_rate": "0.10250"},
+  {"postal_code": "02108", "city": "Boston", "state": "MA", "county": "Suffolk", "state_tax_rate": "0.0625", "county_tax_rate": "0.0000", "city_tax_rate": "0.0000", "combined_tax_rate": "0.06250"}
+]

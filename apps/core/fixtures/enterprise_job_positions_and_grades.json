@@ -1,0 +1,132 @@
+[
+  {
+    "model": "employees.jobposition",
+    "pk": 1,
+    "fields": {
+      "department": 1,
+      "code": "POS-EXEC-CEO",
+      "title": "Chief Executive Officer (CEO)",
+      "description": "Executive leadership responsible for strategic corporate vision and governance.",
+      "min_salary": "250000.00",
+      "max_salary": "450000.00",
+      "is_active": true
+    }
+  },
+  {
+    "model": "employees.jobposition",
+    "pk": 2,
+    "fields": {
+      "department": 1,
+      "code": "POS-EXEC-CFO",
+      "title": "Chief Financial Officer (CFO)",
+      "description": "Directs corporate treasury, SEC/GAAP financial reporting, and capital allocation.",
+      "min_salary": "220000.00",
+      "max_salary": "380000.00",
+      "is_active": true
+    }
+  },
+  {
+    "model": "employees.jobposition",
+    "pk": 3,
+    "fields": {
+      "department": 2,
+      "code": "POS-ENG-VP",
+      "title": "Vice President of Engineering",
+      "description": "Leads software architecture, product engineering squads, and cloud reliability.",
+      "min_salary": "200000.00",
+      "max_salary": "320000.00",
+      "is_active": true
+    }
+  },
+  {
+    "model": "employees.jobposition",
+    "pk": 4,
+    "fields": {
+      "department": 2,
+      "code": "POS-ENG-STAFF",
+      "title": "Staff Enterprise Software Architect",
+      "description": "Designs high-throughput distributed transaction systems and database schemas.",
+      "min_salary": "160000.00",
+      "max_salary": "240000.00",
+      "is_active": true
+    }
+  },
+  {
+    "model": "employees.jobposition",
+    "pk": 5,
+    "fields": {
+      "department": 2,
+      "code": "POS-ENG-SRDEV",
+      "title": "Senior Full-Stack Software Engineer",
+      "description": "Builds ERP domain micro-modules, REST APIs, and responsive design layouts.",
+      "min_salary": "130000.00",
+      "max_salary": "185000.00",
+      "is_active": true
+    }
+  },
+  {
+    "model": "employees.jobposition",
+    "pk": 6,
+    "fields": {
+      "department": 3,
+      "code": "POS-FIN-CTRL",
+      "title": "Corporate Financial Controller",
+      "description": "Oversees monthly General Ledger closing, tax filing, and double-entry integrity.",
+      "min_salary": "140000.00",
+      "max_salary": "195000.00",
+      "is_active": true
+    }
+  },
+  {
+    "model": "employees.jobposition",
+    "pk": 7,
+    "fields": {
+      "department": 3,
+      "code": "POS-FIN-SRACC",
+      "title": "Senior General Ledger Accountant",
+      "description": "Prepares bank reconciliations, depreciation vouchers, and financial statements.",
+      "min_salary": "85000.00",
+      "max_salary": "125000.00",
+      "is_active": true
+    }
+  },
+  {
+    "model": "employees.jobposition",
+    "pk": 8,
+    "fields": {
+      "department": 4,
+      "code": "POS-SALES-DIR",
+      "title": "Director of Enterprise Sales",
+      "description": "Drives strategic corporate revenue, quota management, and customer relations.",
+      "min_salary": "150000.00",
+      "max_salary": "250000.00",
+      "is_active": true
+    }
+  },
+  {
+    "model": "employees.jobposition",
+    "pk": 9,
+    "fields": {
+      "department": 4,
+      "code": "POS-SALES-AE",
+      "title": "Senior Account Executive",
+      "description": "Closes large commercial software contracts and hardware supply agreements.",
+      "min_salary": "90000.00",
+      "max_salary": "160000.00",
+      "is_active": true
+    }
+  },
+  {
+    "model": "employees.jobposition",
+    "pk": 10,
+    "fields": {
+      "department": 5,
+      "code": "POS-OPS-WHLEAD",
+      "title": "Distribution Center Warehouse Lead",
+      "description": "Directs FIFO inventory layer storage, goods receipts, and sales dispatches.",
+      "min_salary": "75000.00",
+      "max_salary": "110000.00",
+      "is_active": true
+    }
+  }
+]

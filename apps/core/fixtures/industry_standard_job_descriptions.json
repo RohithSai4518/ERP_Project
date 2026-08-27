@@ -1,0 +1,62 @@
+[
+  {
+    "job_code": "POS-EXEC-CEO",
+    "title": "Chief Executive Officer",
+    "department": "Executive",
+    "grade_level": 15,
+    "responsibilities": [
+      "Define overall enterprise strategic vision, market positioning, and corporate expansion.",
+      "Preside over Board of Directors meetings and represent corporate interests to institutional investors.",
+      "Authorize high-value mergers, acquisitions, and strategic vendor alliances."
+    ],
+    "qualifications": [
+      "Master of Business Administration (MBA) or equivalent executive leadership credential.",
+      "15+ years of progressive leadership within enterprise software or global manufacturing."
+    ]
+  },
+  {
+    "job_code": "POS-FIN-CTRL",
+    "title": "Corporate Financial Controller",
+    "department": "Finance",
+    "grade_level": 13,
+    "responsibilities": [
+      "Enforce Sarbanes-Oxley (SOX) Section 404 internal financial accounting controls.",
+      "Manage month-end General Ledger closes, trial balance audits, and tax filings.",
+      "Coordinate external audits with Big-4 CPA firms and SEC regulatory filings."
+    ],
+    "qualifications": [
+      "Certified Public Accountant (CPA) active license.",
+      "10+ years of technical accounting experience with multi-currency IFRS/GAAP standards."
+    ]
+  },
+  {
+    "job_code": "POS-ENG-STAFF",
+    "title": "Staff Enterprise Architect",
+    "department": "Engineering",
+    "grade_level": 13,
+    "responsibilities": [
+      "Architect high-throughput relational database models with row-level transaction isolation.",
+      "Enforce zero-dependency, strict permissive open-source licensing across engineering squads.",
+      "Direct disaster recovery topologies, active-passive database replication, and zero-RPO systems."
+    ],
+    "qualifications": [
+      "B.S. or M.S. in Computer Science, Software Engineering, or related technical field.",
+      "8+ years architecting enterprise distributed transaction systems."
+    ]
+  },
+  {
+    "job_code": "POS-SALES-DIR",
+    "title": "Director of Enterprise Sales",
+    "department": "Sales",
+    "grade_level": 14,
+    "responsibilities": [
+      "Direct global quota distribution, territory routing, and sales compensation accelerator tiers.",
+      "Lead high-stakes executive negotiations with Fortune 500 procurement teams.",
+      "Maintain active forecast models and CRM pipeline revenue velocity."
+    ],
+    "qualifications": [
+      "Proven track record exceeding \$20M+ annual recurring enterprise software quotas.",
+      "10+ years in B2B enterprise SaaS / hardware sales leadership."
+    ]
+  }
+]

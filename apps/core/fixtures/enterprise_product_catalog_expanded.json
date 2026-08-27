@@ -1,0 +1,82 @@
+[
+  {
+    "model": "products.product",
+    "pk": 101,
+    "fields": {
+      "sku": "SKU-SRV-EPYC-9654",
+      "name": "Nexus Enterprise Compute Node 2U (Dual AMD EPYC 9654 96-Core, 1.5TB DDR5 ECC, 8x 7.68TB NVMe)",
+      "category": 1,
+      "uom": 1,
+      "brand": "Nexus Technologies",
+      "cost_price": "24000.00",
+      "selling_price": "38500.00",
+      "barcode": "0123456789201",
+      "description": "Extreme core-density 2U rack server optimized for multi-tenant private cloud virtualization and in-memory analytics.",
+      "status": "active"
+    }
+  },
+  {
+    "model": "products.product",
+    "pk": 102,
+    "fields": {
+      "sku": "SKU-NET-SPINE-400G",
+      "name": "Nexus Core Datacenter Spine Switch (64x 400GbE QSFP-DD, 25.6 Tbps Switching Capacity)",
+      "category": 2,
+      "uom": 1,
+      "brand": "Nexus Technologies",
+      "cost_price": "32000.00",
+      "selling_price": "52000.00",
+      "barcode": "0123456789202",
+      "description": "Ultra high-bandwidth datacenter spine switch supporting RoCEv2 lossless RDMA and telemetry.",
+      "status": "active"
+    }
+  },
+  {
+    "model": "products.product",
+    "pk": 103,
+    "fields": {
+      "sku": "SKU-SEC-FIREWALL-40G",
+      "name": "Nexus Next-Generation Datacenter Threat Prevention Gateway (40 Gbps SSL Inspection, Dual AC)",
+      "category": 2,
+      "uom": 1,
+      "brand": "Nexus Technologies",
+      "cost_price": "14500.00",
+      "selling_price": "24900.00",
+      "barcode": "0123456789203",
+      "description": "High-performance enterprise perimeter firewall with inline deep packet inspection and zero-trust policy enforcement.",
+      "status": "active"
+    }
+  },
+  {
+    "model": "products.product",
+    "pk": 104,
+    "fields": {
+      "sku": "SKU-SAN-NVME-200T",
+      "name": "Nexus Tier-0 All-NVMe SAN Storage Array (200TB Raw Capacity, Dual Active-Active 32G FC Controllers)",
+      "category": 1,
+      "uom": 1,
+      "brand": "Nexus Technologies",
+      "cost_price": "55000.00",
+      "selling_price": "92000.00",
+      "barcode": "0123456789204",
+      "description": "Sub-millisecond latency primary block storage array for mission-critical relational databases and transaction ledgers.",
+      "status": "active"
+    }
+  },
+  {
+    "model": "products.product",
+    "pk": 105,
+    "fields": {
+      "sku": "SKU-SFT-ERP-ENTERPRISE",
+      "name": "Nexus ERP Global Enterprise Suite Annual License (Unlimited Branch Seats & Priority 24/7 Support)",
+      "category": 3,
+      "uom": 4,
+      "brand": "Nexus Technologies",
+      "cost_price": "1000.00",
+      "selling_price": "45000.00",
+      "barcode": "0123456789205",
+      "description": "Full production license covering all 22 operational ERP modules, automated daily database backups, and dedicated technical TAM.",
+      "status": "active"
+    }
+  }
+]

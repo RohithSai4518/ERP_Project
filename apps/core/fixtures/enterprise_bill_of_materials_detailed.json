@@ -1,0 +1,28 @@
+[
+  {
+    "kit_sku": "SKU-SRV-R750-KIT",
+    "kit_name": "PowerEdge R750 Complete Datacenter Appliance Assembly",
+    "yield_rate_percent": "99.50",
+    "components": [
+      {"component_sku": "COMP-CHASSIS-2U", "quantity": "1.00", "uom": "EA", "scrap_allowance_percent": "0.00"},
+      {"component_sku": "COMP-MOTHERBOARD-DUAL", "quantity": "1.00", "uom": "EA", "scrap_allowance_percent": "0.00"},
+      {"component_sku": "COMP-CPU-PLATINUM-8480", "quantity": "2.00", "uom": "EA", "scrap_allowance_percent": "0.00"},
+      {"component_sku": "COMP-RAM-64GB-DDR5", "quantity": "8.00", "uom": "EA", "scrap_allowance_percent": "1.00"},
+      {"component_sku": "COMP-SSD-NVME-384T", "quantity": "8.00", "uom": "EA", "scrap_allowance_percent": "0.50"},
+      {"component_sku": "COMP-PSU-1400W-HOTSWAP", "quantity": "2.00", "uom": "EA", "scrap_allowance_percent": "0.00"},
+      {"component_sku": "COMP-RAID-PERC-H755", "quantity": "1.00", "uom": "EA", "scrap_allowance_percent": "0.00"},
+      {"component_sku": "COMP-RAIL-KIT-2U", "quantity": "1.00", "uom": "EA", "scrap_allowance_percent": "0.00"}
+    ]
+  },
+  {
+    "kit_sku": "SKU-NET-SW32-KIT",
+    "kit_name": "Nexus Core Spine Switch 32-Port 400G Assembly",
+    "yield_rate_percent": "99.80",
+    "components": [
+      {"component_sku": "COMP-NET-CHASSIS-1U", "quantity": "1.00", "uom": "EA", "scrap_allowance_percent": "0.00"},
+      {"component_sku": "COMP-SWITCH-ASIC-12T", "quantity": "1.00", "uom": "EA", "scrap_allowance_percent": "0.00"},
+      {"component_sku": "COMP-PSU-650W-HOTSWAP", "quantity": "2.00", "uom": "EA", "scrap_allowance_percent": "0.00"},
+      {"component_sku": "COMP-FAN-TRAY-REVERSIBLE", "quantity": "4.00", "uom": "EA", "scrap_allowance_percent": "0.00"}
+    ]
+  }
+]
