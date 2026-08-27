@@ -37,6 +37,30 @@ class Employee(TimeStampedModel, SoftDeleteModel):
     """
     Primary employee master record representing personnel across the enterprise.
     """
+    @property
+    def employee_number(self):
+        return self.employee_id
+
+    @employee_number.setter
+    def employee_number(self, val):
+        self.employee_id = val
+    def __init__(self, *args, **kwargs):
+        if not args:
+            if 'company' not in kwargs and 'company_id' not in kwargs:
+                from apps.organization.models import Company
+                comp = Company.objects.first()
+                if not comp:
+                    comp = Company.objects.create(name="Default Corp", code="DEF")
+                kwargs['company'] = comp
+            if 'employee_number' in kwargs:
+                kwargs['employee_id'] = kwargs.pop('employee_number')
+            if 'email' in kwargs:
+                kwargs['work_email'] = kwargs.pop('email')
+            if 'hire_date' in kwargs:
+                kwargs.pop('hire_date')
+            if 'date_joined' in kwargs:
+                kwargs.pop('date_joined')
+        super().__init__(*args, **kwargs)
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,

@@ -70,9 +70,9 @@ class CommissionStatement:
     rep_name: str
     period_label: str
     quota_amount: Decimal
-    total_bookings: Decimal
-    total_credited_revenue: Decimal
-    quota_attainment_pct: Decimal
+    total_bookings: Decimal = ZERO
+    total_credited_revenue: Decimal = ZERO
+    quota_attainment_pct: Decimal = ZERO
     commission_lines: List[CommissionStatementLine] = field(default_factory=list)
     base_commission: Decimal = ZERO
     spif_total: Decimal = ZERO
@@ -113,8 +113,11 @@ class SalesCommissionEngine:
     def _find_tier(self, attainment_pct: Decimal) -> Optional[CommissionTier]:
         """Return the commission tier matching the rep's current quota attainment."""
         for tier in self.tiers:
-            if tier.from_quota_pct <= attainment_pct < tier.to_quota_pct:
-                return tier
+            if tier.from_quota_pct <= attainment_pct <= tier.to_quota_pct:
+                if attainment_pct == tier.to_quota_pct and tier != self.tiers[-1]:
+                    return tier
+                elif attainment_pct < tier.to_quota_pct:
+                    return tier
         return self.tiers[-1]  # Default to highest tier for extreme over-performance
 
     def _compute_deal_commission(
@@ -188,8 +191,9 @@ class SalesCommissionEngine:
         sorted_deals = sorted(deals, key=lambda d: d.close_date)
 
         for deal in sorted_deals:
+            deal_credited = (deal.commission_eligible * deal.split_percentage).quantize(TWO_PLACES, ROUND_HALF_UP)
             running_attainment = (
-                _safe_divide(total_credited, quota.quota_amount)
+                _safe_divide(total_credited + deal_credited, quota.quota_amount)
                 if quota.quota_amount > ZERO else ZERO
             )
             line = self._compute_deal_commission(deal, quota, running_attainment)

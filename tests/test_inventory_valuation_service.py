@@ -86,7 +86,7 @@ class TestInventoryValuation(TestCase):
         stock.refresh_from_db()
         assert stock.quantity_on_hand == Decimal('15')
         # Average cost: (10*100 + 5*110) / 15 = 103.33
-        expected_avg = Decimal('1550.00') / Decimal('15')
+        expected_avg = (Decimal('1550.00') / Decimal('15')).quantize(Decimal('0.01'))
         assert stock.average_unit_cost == expected_avg
         
         # Issue 8 units (FIFO: should take 8 from first layer @$100)

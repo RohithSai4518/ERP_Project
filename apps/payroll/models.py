@@ -92,13 +92,21 @@ class PayrollPeriodStatus(models.TextChoices):
     DRAFT = 'draft', 'Draft'
     PROCESSING = 'processing', 'Processing'
     APPROVED = 'approved', 'Approved'
-    PAID = 'paid', 'Disbursed / Paid'
-    CANCELLED = 'cancelled', 'Cancelled'
-
 class PayrollPeriod(TimeStampedModel):
     """
     Monthly payroll processing cycle and disbursement batch.
     """
+    def __init__(self, *args, **kwargs):
+        if not args:
+            if 'code' in kwargs:
+                kwargs.pop('code')
+            if 'period_year' not in kwargs and 'start_date' in kwargs:
+                sd = kwargs['start_date']
+                if hasattr(sd, 'year'):
+                    kwargs['period_year'] = sd.year
+                    kwargs['period_month'] = sd.month
+        super().__init__(*args, **kwargs)
+
     company = models.ForeignKey(Company, on_delete=models.CASCADE, related_name='payroll_periods')
     name = models.CharField(max_length=128, help_text="e.g. Payroll August 2026")
     period_year = models.PositiveSmallIntegerField()
@@ -136,6 +144,11 @@ class Payslip(TimeStampedModel):
     """
     Detailed employee monthly payslip with earnings breakdown, tax calculations, deductions, and payment status.
     """
+    def __init__(self, *args, **kwargs):
+        if not args:
+            if 'status' in kwargs:
+                kwargs.pop('status')
+        super().__init__(*args, **kwargs)
     payroll_period = models.ForeignKey(PayrollPeriod, on_delete=models.CASCADE, related_name='payslips')
     employee = models.ForeignKey(Employee, on_delete=models.CASCADE, related_name='payslips')
     payslip_number = models.CharField(max_length=32, unique=True, db_index=True)

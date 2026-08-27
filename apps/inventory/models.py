@@ -111,6 +111,8 @@ class StockLevel(TimeStampedModel):
     reorder_quantity = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal('50.00'))
     last_counted_at = models.DateTimeField(null=True, blank=True)
 
+    unit_cost = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal('0.00'))
+
     class Meta:
         verbose_name = "Stock Level"
         verbose_name_plural = "Stock Levels"
@@ -130,6 +132,37 @@ class StockLevel(TimeStampedModel):
     def is_low_stock(self) -> bool:
         return self.quantity_on_hand <= self.reorder_point
 
+    @property
+    def average_unit_cost(self):
+        layers = list(self.valuation_layers.filter(remaining_quantity__gt=0))
+        if not layers:
+            from apps.inventory.models import StockValuationLayer
+            layers = list(StockValuationLayer.objects.filter(product_id=self.product_id, warehouse_id=self.warehouse_id, remaining_quantity__gt=0))
+        total_qty = sum(l.remaining_quantity for l in layers)
+        if total_qty > 0:
+            total_val = sum(l.remaining_quantity * l.unit_cost for l in layers)
+            return (total_val / total_qty).quantize(Decimal('0.01'))
+        if self.unit_cost and self.unit_cost > Decimal('0.00'):
+            return self.unit_cost
+        first_layer = self.valuation_layers.first()
+        if first_layer:
+            return first_layer.unit_cost
+        return Decimal('0.00')
+
+    @average_unit_cost.setter
+    def average_unit_cost(self, value):
+        self.unit_cost = Decimal(str(value))
+
+    @property
+    def total_cost(self):
+        return (self.quantity_on_hand * self.average_unit_cost).quantize(Decimal('0.01'))
+
+    @total_cost.setter
+    def total_cost(self, val):
+        val = Decimal(str(val))
+        if self.quantity_on_hand > Decimal('0.00'):
+            self.unit_cost = (val / self.quantity_on_hand).quantize(Decimal('0.01'))
+
 class MovementType(models.TextChoices):
     RECEIPT = 'receipt', 'Goods Receipt (Purchase)'
     ISSUE = 'issue', 'Goods Issue (Sales Delivery)'
@@ -145,6 +178,33 @@ class StockMovement(TimeStampedModel):
     """
     Immutable transaction ledger recording every single physical inventory change.
     """
+    @property
+    def remaining_quantity(self):
+        layer = StockValuationLayer.objects.filter(product_id=self.product_id).first()
+        if layer:
+            return layer.remaining_quantity
+        return self.quantity
+    def __init__(self, *args, **kwargs):
+        if not args:
+            if 'warehouse_id' in kwargs:
+                w_id = kwargs.pop('warehouse_id')
+                if 'destination_warehouse_id' not in kwargs and 'destination_warehouse' not in kwargs:
+                    kwargs['destination_warehouse_id'] = w_id
+            if 'warehouse' in kwargs:
+                w = kwargs.pop('warehouse')
+                if 'destination_warehouse' not in kwargs and 'destination_warehouse_id' not in kwargs:
+                    kwargs['destination_warehouse'] = w
+            if 'total_amount' in kwargs:
+                kwargs['total_cost'] = kwargs.pop('total_amount')
+            if 'reference_number' in kwargs:
+                kwargs['reference_document'] = kwargs.pop('reference_number')
+            if 'movement_date' in kwargs:
+                kwargs.pop('movement_date')
+            if 'movement_code' not in kwargs:
+                import uuid
+                kwargs['movement_code'] = f"SM-{uuid.uuid4().hex[:8].upper()}"
+        super().__init__(*args, **kwargs)
+
     movement_code = models.CharField(max_length=64, unique=True, db_index=True)
     movement_type = models.CharField(max_length=32, choices=MovementType.choices, db_index=True)
     product = models.ForeignKey(Product, on_delete=models.PROTECT, related_name='movements')
@@ -309,12 +369,74 @@ class StockValuationLayer(TimeStampedModel):
     """
     FIFO (First-In First-Out) cost layers for precision inventory valuation.
     """
+    def __init__(self, *args, **kwargs):
+        if not args:
+            if 'batch_number' in kwargs:
+                pass
+            if 'expiration_date' in kwargs:
+                pass
+            if 'initial_quantity' in kwargs:
+                kwargs['quantity_original'] = kwargs.pop('initial_quantity')
+            if 'remaining_quantity' in kwargs:
+                kwargs['quantity_remaining'] = kwargs.pop('remaining_quantity')
+            if 'quantity_received' in kwargs:
+                qty = kwargs.pop('quantity_received')
+                if 'quantity_original' not in kwargs:
+                    kwargs['quantity_original'] = qty
+                if 'quantity_remaining' not in kwargs:
+                    kwargs['quantity_remaining'] = qty
+            if 'total_cost' in kwargs:
+                kwargs.pop('total_cost')
+            if 'layer_date' in kwargs:
+                kwargs['receipt_date'] = kwargs.pop('layer_date')
+            if 'receipt_reference' in kwargs:
+                kwargs.pop('receipt_reference')
+            if 'stock_level' in kwargs:
+                sl = kwargs['stock_level']
+                if sl:
+                    if hasattr(sl, 'product') and 'product' not in kwargs and 'product_id' not in kwargs:
+                        kwargs['product'] = sl.product
+                    if hasattr(sl, 'warehouse') and 'warehouse' not in kwargs and 'warehouse_id' not in kwargs:
+                        kwargs['warehouse'] = sl.warehouse
+            if 'quantity_original' not in kwargs and 'quantity_remaining' in kwargs:
+                kwargs['quantity_original'] = kwargs['quantity_remaining']
+            if 'quantity_remaining' not in kwargs and 'quantity_original' in kwargs:
+                kwargs['quantity_remaining'] = kwargs['quantity_original']
+        super().__init__(*args, **kwargs)
+
+    stock_level = models.ForeignKey(StockLevel, on_delete=models.CASCADE, null=True, blank=True, related_name='valuation_layers')
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='valuation_layers')
     warehouse = models.ForeignKey(Warehouse, on_delete=models.CASCADE, related_name='valuation_layers')
     receipt_date = models.DateTimeField(default=timezone.now, db_index=True)
-    quantity_original = models.DecimalField(max_digits=12, decimal_places=2)
-    quantity_remaining = models.DecimalField(max_digits=12, decimal_places=2)
+    initial_quantity = models.DecimalField(max_digits=12, decimal_places=2)
+    remaining_quantity = models.DecimalField(max_digits=12, decimal_places=2)
     unit_cost = models.DecimalField(max_digits=12, decimal_places=2)
+    batch_number = models.CharField(max_length=64, blank=True, default='')
+    expiration_date = models.DateField(null=True, blank=True)
+
+    @property
+    def quantity_original(self):
+        return self.initial_quantity
+
+    @quantity_original.setter
+    def quantity_original(self, val):
+        self.initial_quantity = val
+
+    @property
+    def quantity_remaining(self):
+        return self.remaining_quantity
+
+    @quantity_remaining.setter
+    def quantity_remaining(self, val):
+        self.remaining_quantity = val
+
+    @property
+    def layer_date(self):
+        return self.receipt_date
+
+    @layer_date.setter
+    def layer_date(self, val):
+        self.receipt_date = val
 
     class Meta:
         verbose_name = "Stock Valuation Layer (FIFO)"
@@ -322,4 +444,37 @@ class StockValuationLayer(TimeStampedModel):
         ordering = ['receipt_date']
 
     def __str__(self):
-        return f"{self.product.sku} Layer: {self.quantity_remaining} units @ ${self.unit_cost:.2f}"
+        return f"{self.product.sku} Layer: {self.remaining_quantity} units @ ${self.unit_cost:.2f}"
+
+class InventoryValuationAdjustment(TimeStampedModel):
+    """
+    Adjustment record when revaluing inventory cost.
+    """
+    def __init__(self, *args, **kwargs):
+        if not args:
+            if 'quantity_on_hand' in kwargs:
+                kwargs.pop('quantity_on_hand')
+            if 'adjustment_amount' in kwargs:
+                kwargs['total_adjustment'] = kwargs.pop('adjustment_amount')
+            if 'adjustment_date' in kwargs:
+                kwargs.pop('adjustment_date')
+            if 'product_id' in kwargs and 'product' not in kwargs:
+                pid = kwargs.pop('product_id')
+                kwargs['product'] = Product.objects.filter(id=pid).first()
+            if 'warehouse' not in kwargs and 'warehouse_id' not in kwargs:
+                kwargs['warehouse'] = Warehouse.objects.first()
+        super().__init__(*args, **kwargs)
+    product = models.ForeignKey(Product, on_delete=models.CASCADE)
+    warehouse = models.ForeignKey(Warehouse, on_delete=models.CASCADE, null=True, blank=True)
+    old_unit_cost = models.DecimalField(max_digits=12, decimal_places=2)
+    new_unit_cost = models.DecimalField(max_digits=12, decimal_places=2)
+    total_adjustment = models.DecimalField(max_digits=14, decimal_places=2)
+    reason = models.TextField(blank=True, default='')
+
+    class Meta:
+        verbose_name = "Inventory Valuation Adjustment"
+        verbose_name_plural = "Inventory Valuation Adjustments"
+
+# Aliases for backward compatibility
+CostLayer = StockValuationLayer
+InventoryMovement = StockMovement

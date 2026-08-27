@@ -43,6 +43,20 @@ class AssetService:
         return asset
 
     @classmethod
+    def generate_depreciation_schedule(cls, asset: Asset):
+        cls.calculate_depreciation_schedules(asset)
+        res = []
+        for s in asset.depreciation_schedules.all().order_by('year'):
+            res.append({
+                'year': s.year,
+                'annual_depreciation': s.depreciation_amount,
+                'ending_book_value': s.end_value,
+                'accumulated_depreciation': s.accumulated_depreciation,
+                'start_value': s.start_value
+            })
+        return res
+
+    @classmethod
     @transaction.atomic
     def calculate_depreciation_schedules(cls, asset: Asset):
         """

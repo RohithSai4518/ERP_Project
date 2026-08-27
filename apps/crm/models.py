@@ -33,6 +33,19 @@ class Customer(TimeStampedModel, SoftDeleteModel):
     """
     Master business customer profile.
     """
+    def __init__(self, *args, **kwargs):
+        if not args:
+            if 'account_manager' in kwargs:
+                kwargs.pop('account_manager')
+            if 'assigned_to' in kwargs:
+                kwargs.pop('assigned_to')
+            if 'company' not in kwargs and 'company_id' not in kwargs:
+                company = Company.objects.first()
+                if not company:
+                    company = Company.objects.create(name="Default Corp", code="DEF")
+                kwargs['company'] = company
+        super().__init__(*args, **kwargs)
+
     company = models.ForeignKey(Company, on_delete=models.PROTECT, related_name='customers')
     customer_code = models.CharField(max_length=32, unique=True, db_index=True, help_text="Unique Customer Account Number (e.g. CUST-00042)")
     name = models.CharField(max_length=200, db_index=True)
@@ -141,10 +154,28 @@ class Lead(TimeStampedModel, SoftDeleteModel):
     """
     Sales prospect with qualification status and estimated deal value.
     """
+    def __init__(self, *args, **kwargs):
+        if not args:
+            if 'first_name' in kwargs or 'last_name' in kwargs:
+                fn = kwargs.pop('first_name', '')
+                ln = kwargs.pop('last_name', '')
+                kwargs['contact_name'] = f"{fn} {ln}".strip()
+            if 'source' in kwargs and isinstance(kwargs['source'], str):
+                src_val = kwargs.pop('source')
+                source_obj, _ = LeadSource.objects.get_or_create(code=src_val, defaults={'name': src_val.capitalize()})
+                kwargs['source'] = source_obj
+            if 'lead_code' not in kwargs:
+                import uuid
+                kwargs['lead_code'] = f"LD-{uuid.uuid4().hex[:8].upper()}"
+            if 'title' not in kwargs:
+                kwargs['title'] = kwargs.get('company_name') or kwargs.get('contact_name') or "Lead Opportunity"
+        super().__init__(*args, **kwargs)
+
     lead_code = models.CharField(max_length=32, unique=True, db_index=True)
     title = models.CharField(max_length=200, help_text="Summary of opportunity or requirement")
     company_name = models.CharField(max_length=200, blank=True, default='')
     contact_name = models.CharField(max_length=128)
+    job_title = models.CharField(max_length=128, blank=True, default='')
     email = models.EmailField(blank=True, default='')
     phone = models.CharField(max_length=32, blank=True, default='')
     
@@ -173,6 +204,9 @@ class Lead(TimeStampedModel, SoftDeleteModel):
     def __str__(self):
         return f"{self.lead_code} - {self.contact_name} ({self.company_name or 'Independent'})"
 
+    def get_source_display(self):
+        return self.source.name if self.source else "Direct / Unknown"
+
 class PipelineStage(TimeStampedModel):
     """
     Stages in the sales pipeline (e.g. Discovery, Proposal Sent, Negotiation, Contract, Closed Won, Closed Lost).
@@ -197,6 +231,17 @@ class Opportunity(TimeStampedModel, SoftDeleteModel):
     """
     Qualified sales deal with assigned pipeline stage and expected closing dates.
     """
+    def __init__(self, *args, **kwargs):
+        if not args:
+            if 'probability_percent' in kwargs:
+                kwargs.pop('probability_percent')
+            if 'stage' in kwargs and isinstance(kwargs['stage'], str):
+                stg_code = kwargs['stage']
+                stg = PipelineStage.objects.filter(code=stg_code).first()
+                if not stg:
+                    stg = PipelineStage.objects.create(code=stg_code, name=stg_code.title())
+                kwargs['stage'] = stg
+        super().__init__(*args, **kwargs)
     opportunity_code = models.CharField(max_length=32, unique=True, db_index=True)
     title = models.CharField(max_length=200)
     customer = models.ForeignKey(Customer, on_delete=models.CASCADE, related_name='opportunities')

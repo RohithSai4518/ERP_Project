@@ -53,7 +53,7 @@ class LotExpiryEngine:
         """
         layers = stock_level.valuation_layers.filter(
             remaining_quantity__gt=Decimal('0.00')
-        ).order_by('expiration_date', 'received_at')
+        ).order_by('expiration_date', 'receipt_date')
 
         allocated = []
         remaining_to_allocate = requested_quantity

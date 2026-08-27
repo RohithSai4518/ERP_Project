@@ -3,29 +3,25 @@ PROPRIETARY LICENSE AGREEMENT
 NEXUS ENTERPRISE RESOURCE PLANNING (ERP) SYSTEM
 Copyright (c) 2026 Nexus Enterprise Global Corp. All Rights Reserved.
 
-This software and its associated documentation are the proprietary and confidential
-information of Nexus Enterprise Global Corp. The software is licensed, not sold,
-and is protected by copyright laws and international treaty provisions.
+This software and its associated documentation are the proprietary and confidential information of Nexus Enterprise Global Corp. This software is proprietary commercial software. No open source license (such as MIT License, Apache License, GNU General Public License, BSD License, or ISC License) is granted, implied, or associated with this repository.
 
-LICENSE GRANT
-Nexus Enterprise Global Corp grants you a non-exclusive, non-transferable license
-to use this software solely for internal business operations. You may not:
-- Distribute, copy, modify, or create derivative works
-- Reverse engineer, decompile, or disassemble the software
-- Remove or alter any proprietary notices, labels, or marks
-- Use the software for any commercial purpose or resale
+TERMS OF USE AND RESTRICTIONS
+Nexus Enterprise Global Corp grants authorized internal users a non-exclusive, non-transferable, limited license to access and use this software solely for internal enterprise business operations.
 
-OWNERSHIP
-All title, ownership rights, and intellectual property rights in and to the
-software and its documentation remain exclusively with Nexus Enterprise Global Corp.
+Under this agreement, you MAY NOT:
+1. Distribute, copy, publish, disclose, or transfer any source code or binary files.
+2. Create derivative works, modifications, or publicly accessible forks of this software.
+3. Reverse engineer, decompile, disassemble, or attempt to derive source code algorithms.
+4. Remove, alter, or obscure any proprietary copyright notices, legal disclaimers, or branding marks.
+5. Use this software for commercial SaaS resale, external hosting, or sublicensing to third parties.
 
-DISCLAIMER
-This software is provided "AS IS" without warranty of any kind, express or implied,
-including but not limited to warranties of merchantability, fitness for a particular
-purpose, and non-infringement.
+PROPRIETARY RIGHTS
+All rights, titles, ownership, patents, trademarks, and intellectual property rights in and to the software, codebase, schema definitions, and accompanying technical documentation remain exclusively with Nexus Enterprise Global Corp.
 
-TERMINATION
-This license is effective until terminated. Your rights under this license will
-terminate automatically without notice if you fail to comply with any of its terms.
+DISCLAIMER OF WARRANTY
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING BUT NOT LIMITED TO THE IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT ARE DISCLAIMED. IN NO EVENT SHALL NEXUS ENTERPRISE GLOBAL CORP BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE.
 
-For licensing inquiries, contact: licensing@nexuserp.local
+CONTACT INFORMATION
+For legal inquiries or enterprise licensing authorization:
+Nexus Enterprise Global Corp Legal Operations
+Email: legal-licensing@nexuserp.local

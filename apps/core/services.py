@@ -115,6 +115,8 @@ class NumberingSequenceService:
 
         return code_result
 
+    get_next_sequence_code = generate_next_code
+
 class CurrencyService:
     """Handles financial formatting, rounding, and multi-currency operations."""
     

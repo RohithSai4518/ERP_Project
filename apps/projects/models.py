@@ -39,6 +39,15 @@ class Project(TimeStampedModel, SoftDeleteModel):
     """
     Enterprise client or internal project initiative.
     """
+    def __init__(self, *args, **kwargs):
+        if not args:
+            if 'company' not in kwargs and 'company_id' not in kwargs:
+                company = Company.objects.first()
+                if not company:
+                    company = Company.objects.create(name="Default Corp", code="DEF")
+                kwargs['company'] = company
+        super().__init__(*args, **kwargs)
+
     project_code = models.CharField(max_length=32, unique=True, db_index=True, help_text="e.g. PRJ-00042")
     name = models.CharField(max_length=200, db_index=True)
     company = models.ForeignKey(Company, on_delete=models.PROTECT, related_name='projects')

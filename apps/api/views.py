@@ -23,13 +23,7 @@ from apps.assets.models import Asset
 from apps.expenses.models import ExpenseClaim
 from apps.support.models import SupportTicket
 
-from .serializers import (
-    UserSerializer, CompanySerializer, DepartmentSerializer, EmployeeSerializer,
-    ProductSerializer, StockLevelSerializer, SupplierSerializer,
-    PurchaseOrderSerializer, SalesOrderSerializer, PayslipSerializer,
-    AccountSerializer, JournalEntrySerializer, SalaryComponentSerializer,
-    TrialBalanceReportSerializer, InventoryValuationReportSerializer
-)
+from .serializers import *
 
 # Import business logic services
 from apps.accounting.gl_posting_service import GLPostingService
@@ -278,6 +272,21 @@ class EmployeeViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
     filter_backends = [filters.SearchFilter]
     search_fields = ['employee_number', 'first_name', 'last_name', 'email']
+
+class CompanyViewSet(viewsets.ModelViewSet):
+    queryset = Company.objects.all()
+    serializer_class = CompanySerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+class BranchViewSet(viewsets.ModelViewSet):
+    queryset = Branch.objects.all()
+    serializer_class = BranchSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+class DepartmentViewSet(viewsets.ModelViewSet):
+    queryset = Department.objects.all()
+    serializer_class = DepartmentSerializer
+    permission_classes = [permissions.IsAuthenticated]
 
 class CustomerViewSet(viewsets.ModelViewSet):
     queryset = Customer.objects.all()

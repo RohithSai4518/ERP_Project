@@ -22,6 +22,22 @@ class AuditLog(models.Model):
     Centralized, immutable enterprise audit log.
     Tracks every critical business event, database modification, approval, and transaction.
     """
+    @property
+    def actor(self):
+        return self.user
+
+    @actor.setter
+    def actor(self, val):
+        self.user = val
+    def __init__(self, *args, **kwargs):
+        if not args:
+            if 'actor' in kwargs:
+                kwargs['user'] = kwargs.pop('actor')
+            if 'target_model' in kwargs:
+                kwargs['model_name'] = kwargs.pop('target_model')
+            if 'target_object_id' in kwargs:
+                kwargs['object_id'] = str(kwargs.pop('target_object_id'))
+        super().__init__(*args, **kwargs)
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,

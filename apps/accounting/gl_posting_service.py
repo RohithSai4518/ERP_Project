@@ -90,15 +90,15 @@ class GLPostingService:
             )
         
         # Determine accounting period
-        fiscal_year = FiscalYear.objects.filter(company_id=company_id, is_active=True).first()
+        fiscal_year = FiscalYear.objects.filter(company_id=company_id, is_closed=False).first()
         if not fiscal_year:
             raise GLPostingError(f"No active fiscal year for company {company_id}")
         
         try:
             accounting_period = AccountingPeriod.objects.get(
                 fiscal_year=fiscal_year,
-                period_start_date__lte=entry_date,
-                period_end_date__gte=entry_date,
+                start_date__lte=entry_date,
+                end_date__gte=entry_date,
                 is_closed=False
             )
         except AccountingPeriod.DoesNotExist:
@@ -196,6 +196,21 @@ class GLPostingService:
             posted_at=timezone.now()
         )
         
+        # Revert running balances on affected accounts
+        for line in original_entry.lines.all():
+            Account.objects.filter(id=line.account_id).update(
+                balance_debit=F('balance_debit') - line.debit_amount,
+                balance_credit=F('balance_credit') - line.credit_amount
+            )
+            if line.debit_amount > 0:
+                Account.objects.filter(id=line.account_id).update(
+                    balance_credit=F('balance_credit') - line.debit_amount
+                )
+            if line.credit_amount > 0:
+                Account.objects.filter(id=line.account_id).update(
+                    balance_debit=F('balance_debit') - line.credit_amount
+                )
+        
         # Mark original as void
         original_entry.status = JournalEntryStatus.VOID
         original_entry.save(update_fields=['status'])
@@ -277,21 +292,19 @@ class GLPostingService:
                 debit_total = account.balance_debit
                 credit_total = account.balance_credit
             
-            # Only include accounts with activity
-            if debit_total > 0 or credit_total > 0:
-                net = GLPostingService.get_account_balance(account.id, as_of_date)
-                
-                trial_balance.append({
-                    'account_code': account.code,
-                    'account_name': account.name,
-                    'account_type': account.get_account_type_display(),
-                    'debit_total': debit_total,
-                    'credit_total': credit_total,
-                    'net_balance': net
-                })
-                
-                total_debit += debit_total
-                total_credit += credit_total
+            net = GLPostingService.get_account_balance(account.id, as_of_date)
+            
+            trial_balance.append({
+                'account_code': account.code,
+                'account_name': account.name,
+                'account_type': account.get_account_type_display(),
+                'debit_total': debit_total,
+                'credit_total': credit_total,
+                'net_balance': net
+            })
+            
+            total_debit += debit_total
+            total_credit += credit_total
         
         # Add totals row
         trial_balance.append({

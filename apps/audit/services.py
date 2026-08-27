@@ -9,6 +9,8 @@ class AuditService:
     Central service for logging operations, approvals, security events, and database diffs.
     """
 
+    log_action = log
+
     @classmethod
     def log(cls, action: str, module: str, instance=None, user=None, changes: dict = None, description: str = '', ip_address: str = None) -> AuditLog:
         """

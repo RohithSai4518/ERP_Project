@@ -21,9 +21,9 @@ class ProgressiveTaxEngine:
 
     # 2026 Standard US Federal Progressive Income Tax Brackets (Monthly Prorated)
     FEDERAL_MONTHLY_BRACKETS = [
-        TaxBracket(Decimal('0.00'), Decimal('966.67'), Decimal('0.10'), Decimal('0.00')),
-        TaxBracket(Decimal('966.67'), Decimal('3931.25'), Decimal('0.12'), Decimal('96.67')),
-        TaxBracket(Decimal('3931.25'), Decimal('8393.75'), Decimal('0.22'), Decimal('452.42')),
+        TaxBracket(Decimal('0.00'), Decimal('916.67'), Decimal('0.10'), Decimal('0.00')),
+        TaxBracket(Decimal('916.67'), Decimal('3725.00'), Decimal('0.12'), Decimal('91.67')),
+        TaxBracket(Decimal('3725.00'), Decimal('8393.75'), Decimal('0.22'), Decimal('428.67')),
         TaxBracket(Decimal('8393.75'), Decimal('16012.50'), Decimal('0.24'), Decimal('1434.17')),
         TaxBracket(Decimal('16012.50'), Decimal('20337.50'), Decimal('0.32'), Decimal('3262.67')),
         TaxBracket(Decimal('20337.50'), Decimal('50845.83'), Decimal('0.35'), Decimal('4646.67')),

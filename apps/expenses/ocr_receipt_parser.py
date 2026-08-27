@@ -35,7 +35,7 @@ class ReceiptTextParser:
         extracted_date = date_match.group(1) if date_match else None
 
         # 3. Extract Total Amount
-        total_match = re.search(r'(?:TOTAL|AMOUNT DUE|BALANCE DUE|GRAND TOTAL)[\s:\$]*([0-9,]+\.\d{2})', raw_text, re.IGNORECASE)
+        total_match = re.search(r'(?:\bTOTAL|AMOUNT DUE|BALANCE DUE|GRAND TOTAL)[\s:\$]*([0-9,]+\.\d{2})', raw_text, re.IGNORECASE)
         if total_match:
             total_str = total_match.group(1).replace(',', '')
             total_amt = Decimal(total_str)

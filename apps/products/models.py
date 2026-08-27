@@ -48,6 +48,11 @@ class UnitOfMeasure(TimeStampedModel):
     """
     Units of measurement (e.g. Pieces, Boxes, Kilograms, Liters, Meters).
     """
+    def __init__(self, *args, **kwargs):
+        if 'symbol' in kwargs:
+            kwargs.pop('symbol')
+        super().__init__(*args, **kwargs)
+
     code = models.CharField(max_length=16, unique=True, db_index=True)
     name = models.CharField(max_length=64)
     category = models.CharField(max_length=32, choices=(
@@ -77,6 +82,27 @@ class Product(TimeStampedModel, SoftDeleteModel):
     """
     Master product catalog item.
     """
+    def __init__(self, *args, **kwargs):
+        if not args:
+            if 'standard_cost' in kwargs:
+                kwargs['cost_price'] = kwargs.pop('standard_cost')
+            if 'company' not in kwargs and 'company_id' not in kwargs:
+                company = Company.objects.first()
+                if not company:
+                    company = Company.objects.create(name="Default Corp", code="DEF")
+                kwargs['company'] = company
+            if 'uom' not in kwargs and 'uom_id' not in kwargs:
+                uom = UnitOfMeasure.objects.first()
+                if not uom:
+                    uom = UnitOfMeasure.objects.create(code="EA", name="Each", symbol="ea")
+                kwargs['uom'] = uom
+            if 'category' not in kwargs and 'category_id' not in kwargs:
+                cat = ProductCategory.objects.first()
+                if not cat:
+                    cat = ProductCategory.objects.create(code="GEN", name="General")
+                kwargs['category'] = cat
+        super().__init__(*args, **kwargs)
+
     company = models.ForeignKey(Company, on_delete=models.PROTECT, related_name='products')
     sku = models.CharField(max_length=64, unique=True, db_index=True, help_text="Stock Keeping Unit (e.g. PRD-00042)")
     barcode = models.CharField(max_length=64, unique=True, blank=True, null=True, db_index=True, help_text="UPC / EAN / QR code string")

@@ -1,6 +1,6 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm, PasswordChangeForm
-from .models import User, UserProfile, UserRole, RolePermission, ERPModule
+from .models import User, UserProfile, Role, UserRole, RolePermission, ERPModule
 
 class LoginForm(forms.Form):
     username = forms.CharField(
@@ -108,7 +108,7 @@ class UserProfileForm(forms.ModelForm):
 
 class RoleForm(forms.ModelForm):
     class Meta:
-        model = UserRole
+        model = Role
         fields = ('name', 'code', 'description', 'is_active')
         widgets = {
             'name': forms.TextInput(attrs={'class': 'form-control'}),

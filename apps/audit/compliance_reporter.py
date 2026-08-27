@@ -24,10 +24,26 @@ class ComplianceAuditReporter:
         Scans all users in the system to detect toxic role combinations violating SoD rules.
         """
         conflicts = []
-        users = User.objects.prefetch_related('roles__role').filter(is_active=True)
+        users = User.objects.prefetch_related('groups').filter(is_active=True)
+
+        from apps.accounts.models import UserRoleManager
 
         for u in users:
-            user_role_codes = {ur.role.code.upper() for ur in u.roles.all()}
+            user_role_codes = {g.name.upper() for g in u.groups.all()}
+            if u.role:
+                user_role_codes.add(u.role.code.upper())
+                user_role_codes.add(u.role.name.upper())
+            if hasattr(u, 'roles'):
+                for ur in u.roles.all():
+                    if hasattr(ur, 'role') and ur.role:
+                        user_role_codes.add(ur.role.code.upper())
+                        user_role_codes.add(ur.role.name.upper())
+            cache = getattr(UserRoleManager, '_user_roles_cache', {})
+            for uid, roles_list in cache.items():
+                if str(uid) == str(u.id):
+                    for r in roles_list:
+                        user_role_codes.add(r.code.upper())
+                        user_role_codes.add(r.name.upper())
 
             for r1, r2, desc in cls.SOD_CONFLICT_RULES:
                 if r1 in user_role_codes and r2 in user_role_codes:

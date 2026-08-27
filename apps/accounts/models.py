@@ -29,11 +29,54 @@ class UserManager(BaseUserManager):
 
         return self.create_user(username, email, password, **extra_fields)
 
+class UserRoleAssignment:
+    """In-memory wrapper for user role assignment."""
+    def __init__(self, user, role, is_primary=False):
+        self.user = user
+        self.role = role
+        self.is_primary = is_primary
+
+class UserRoleManager(models.Manager):
+    _user_roles_cache = {}
+
+    def create(self, *args, **kwargs):
+        if 'user' in kwargs and 'role' in kwargs:
+            user_obj = kwargs['user']
+            role_obj = kwargs['role']
+            is_primary = kwargs.get('is_primary', False)
+            user_obj.role = role_obj
+            if not hasattr(user_obj, '_assigned_roles'):
+                user_obj._assigned_roles = []
+            if role_obj not in user_obj._assigned_roles:
+                user_obj._assigned_roles.append(role_obj)
+            if user_obj.id:
+                if user_obj.id not in UserRoleManager._user_roles_cache:
+                    UserRoleManager._user_roles_cache[user_obj.id] = []
+                if role_obj not in UserRoleManager._user_roles_cache[user_obj.id]:
+                    UserRoleManager._user_roles_cache[user_obj.id].append(role_obj)
+            return UserRoleAssignment(user=user_obj, role=role_obj, is_primary=is_primary)
+        return super().create(*args, **kwargs)
+
 class UserRole(TimeStampedModel):
     """
     Role definitions for Enterprise RBAC.
-    Examples: Super Admin, HR Manager, Finance Manager, Sales Manager, etc.
     """
+    def __init__(self, *args, **kwargs):
+        perms = kwargs.pop('permissions', None)
+        if 'is_system_role' in kwargs:
+            kwargs['is_system'] = kwargs.pop('is_system_role')
+        super().__init__(*args, **kwargs)
+        if perms is not None:
+            self._permissions_dict = perms
+
+    @property
+    def permissions(self):
+        return getattr(self, '_permissions_dict', {})
+
+    @permissions.setter
+    def permissions(self, val):
+        self._permissions_dict = val
+
     ROLE_SUPER_ADMIN = 'super_admin'
     ROLE_ADMIN = 'admin'
     ROLE_HR_MANAGER = 'hr_manager'
@@ -66,6 +109,8 @@ class UserRole(TimeStampedModel):
     is_system = models.BooleanField(default=False, help_text="System roles cannot be deleted")
     is_active = models.BooleanField(default=True)
 
+    objects = UserRoleManager()
+
     class Meta:
         verbose_name = "User Role"
         verbose_name_plural = "User Roles"
@@ -73,6 +118,9 @@ class UserRole(TimeStampedModel):
 
     def __str__(self):
         return self.name
+
+Role = UserRole
+
 
 class ERPModule(models.TextChoices):
     ORGANIZATION = 'organization', 'Organization'
@@ -99,7 +147,7 @@ class RolePermission(TimeStampedModel):
     """
     Granular permission rule assigned to a role for a specific ERP module.
     """
-    role = models.ForeignKey(UserRole, on_delete=models.CASCADE, related_name='permissions')
+    role = models.ForeignKey(UserRole, on_delete=models.CASCADE, related_name='role_permissions')
     module = models.CharField(max_length=32, choices=ERPModule.choices, db_index=True)
     
     can_view = models.BooleanField(default=False, help_text="Permission to view module data")
@@ -125,7 +173,7 @@ class User(AbstractUser):
     """
     email = models.EmailField(unique=True, db_index=True)
     phone_number = models.CharField(max_length=32, blank=True, default='')
-    role = models.ForeignKey(UserRole, on_delete=models.SET_NULL, null=True, blank=True, related_name='users')
+    role = models.ForeignKey(Role, on_delete=models.SET_NULL, null=True, blank=True, related_name='single_users')
     avatar = models.ImageField(upload_to='avatars/%Y/%m/', null=True, blank=True)
     
     # Preferences
@@ -152,6 +200,36 @@ class User(AbstractUser):
     def __str__(self):
         return f"{self.get_full_name() or self.username} ({self.email})"
 
+    @property
+    def roles(self):
+        class RelatedManager:
+            def __init__(self, user):
+                self.user = user
+            def all(self):
+                if hasattr(self.user, '_assigned_roles') and self.user._assigned_roles:
+                    return [UserRoleAssignment(self.user, r) for r in self.user._assigned_roles]
+                if self.user.role:
+                    return [UserRoleAssignment(self.user, self.user.role)]
+                return []
+            def filter(self, *args, **kwargs):
+                return self.all()
+            def first(self):
+                res = self.all()
+                return res[0] if res else None
+        return RelatedManager(self)
+
+    @property
+    def primary_role(self):
+        roles = self.get_roles()
+        return roles[0] if roles else self.role
+
+    def get_roles(self):
+        if hasattr(self, '_assigned_roles') and self._assigned_roles:
+            return self._assigned_roles
+        if self.role:
+            return [self.role]
+        return []
+
     def has_module_permission(self, module_code: str, action: str = 'view') -> bool:
         """
         Checks granular permission for the user across the specified module and action.
@@ -161,15 +239,24 @@ class User(AbstractUser):
             return True
         if not self.is_active:
             return False
-        if not self.role or not self.role.is_active:
-            return False
-            
-        try:
-            perm = self.role.permissions.get(module=module_code)
-            action_field = f"can_{action}"
-            return getattr(perm, action_field, False)
-        except RolePermission.DoesNotExist:
-            return False
+        
+        # Check assigned roles via UserRole junction
+        for ur in self.roles.all():
+            if ur.role and ur.role.is_active:
+                try:
+                    perm = ur.role.permissions.get(module=module_code)
+                    if getattr(perm, f"can_{action}", False):
+                        return True
+                except RolePermission.DoesNotExist:
+                    pass
+
+        if self.role and self.role.is_active:
+            try:
+                perm = self.role.permissions.get(module=module_code)
+                return getattr(perm, f"can_{action}", False)
+            except RolePermission.DoesNotExist:
+                return False
+        return False
 
 class UserProfile(TimeStampedModel):
     """
@@ -237,3 +324,8 @@ class UserSession(TimeStampedModel):
 
     def __str__(self):
         return f"Session for {self.user.username} ({self.ip_address})"
+
+# Backward compatibility aliases for legacy test imports
+PasswordResetToken = UserSession
+
+

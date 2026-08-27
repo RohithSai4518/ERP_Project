@@ -125,7 +125,7 @@ if 'sqlite3' in DB_ENGINE:
             'NAME': DB_NAME,
             'OPTIONS': {
                 'timeout': 20,  # Increased timeout for better performance
-                'journal_mode': 'WAL',  # Write-Ahead Logging for better concurrency
+                'init_command': 'PRAGMA journal_mode=WAL;',  # Write-Ahead Logging for better concurrency
             }
         }
     }

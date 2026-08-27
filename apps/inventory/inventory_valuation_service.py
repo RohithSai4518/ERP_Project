@@ -66,8 +66,16 @@ class InventoryValuationService:
         
         total_cost = (quantity * unit_cost).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
         
+        # Update / get stock level
+        stock_level, created = StockLevel.objects.get_or_create(
+            product_id=product_id,
+            warehouse_id=warehouse_id,
+            defaults={'quantity_on_hand': 0, 'quantity_reserved': 0}
+        )
+        
         # Create cost layer (for FIFO tracking)
         cost_layer = CostLayer.objects.create(
+            stock_level=stock_level,
             product_id=product_id,
             warehouse_id=warehouse_id,
             quantity_received=quantity,
@@ -91,14 +99,8 @@ class InventoryValuationService:
             movement_date=receipt_date
         )
         
-        # Update stock level
-        stock_level, created = StockLevel.objects.get_or_create(
-            product_id=product_id,
-            warehouse_id=warehouse_id,
-            defaults={'quantity_on_hand': 0, 'quantity_reserved': 0}
-        )
         stock_level.quantity_on_hand += quantity
-        stock_level.total_cost = stock_level.quantity_on_hand * stock_level.average_unit_cost
+        stock_level.unit_cost = unit_cost
         stock_level.save()
         
         return {
@@ -149,8 +151,8 @@ class InventoryValuationService:
         cost_layers = CostLayer.objects.filter(
             product_id=product_id,
             warehouse_id=warehouse_id,
-            quantity_remaining__gt=0
-        ).order_by('layer_date', 'id')  # FIFO: consume by date
+            remaining_quantity__gt=0
+        ).order_by('receipt_date', 'id')  # FIFO: consume by date
         
         total_cogs = Decimal('0.00')
         layers_consumed = []
@@ -161,14 +163,14 @@ class InventoryValuationService:
                 break
             
             # Determine quantity to consume from this layer
-            qty_to_consume = min(remaining_qty, layer.quantity_remaining)
+            qty_to_consume = min(remaining_qty, layer.remaining_quantity)
             layer_cogs = (qty_to_consume * layer.unit_cost).quantize(
                 Decimal('0.01'), rounding=ROUND_HALF_UP
             )
             
             # Update cost layer
-            layer.quantity_remaining -= qty_to_consume
-            layer.save(update_fields=['quantity_remaining'])
+            layer.remaining_quantity -= qty_to_consume
+            layer.save(update_fields=['remaining_quantity'])
             
             total_cogs += layer_cogs
             remaining_qty -= qty_to_consume
@@ -353,7 +355,7 @@ class InventoryValuationService:
         Returns:
             Dict with adjustment details
         """
-        from apps.inventory.models import StockLevel, InventoryValuationAdjustment
+        from apps.inventory.models import StockLevel, StockValuationLayer, InventoryValuationAdjustment
         
         stock_level = StockLevel.objects.get(product_id=product_id)
         old_total_cost = stock_level.total_cost
@@ -371,7 +373,8 @@ class InventoryValuationService:
             adjustment_date=revaluation_date
         )
         
-        # Update stock level
+        # Update cost layers and stock level
+        StockValuationLayer.objects.filter(product_id=product_id).update(unit_cost=new_unit_cost)
         stock_level.average_unit_cost = new_unit_cost
         stock_level.total_cost = new_total_cost
         stock_level.save()

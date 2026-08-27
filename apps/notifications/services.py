@@ -55,3 +55,16 @@ class NotificationService:
         if not user.is_authenticated:
             return 0
         return Notification.objects.filter(recipient=user, is_read=False).count()
+
+    @classmethod
+    def send(cls, user=None, title="", message="", category=NotificationCategory.INFO, link_url="", recipient=None, **kwargs):
+        target_user = user or recipient
+        return cls.send_notification(target_user, title, message, category, link_url, **kwargs)
+
+    @classmethod
+    def mark_all_read_for_user(cls, user) -> int:
+        return cls.mark_all_as_read(user)
+
+# Backward compatibility alias for tests
+NotificationDispatcher = NotificationService
+

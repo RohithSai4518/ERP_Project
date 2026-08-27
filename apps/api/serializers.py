@@ -13,14 +13,14 @@ from apps.employees.models import Employee, EmploymentType, EmploymentStatus
 from apps.crm.models import Customer, Lead, Opportunity
 from apps.products.models import Product, ProductCategory
 from apps.inventory.models import Warehouse, StockLevel, WarehouseLocation
-from apps.procurement.models import Supplier, SupplierCategory, PurchaseOrder, PurchaseOrderItem, GoodsReceiptNote, SupplierInvoice
-from apps.sales.models import SalesOrder, SalesOrderItem, Quotation, QuotationItem, CustomerInvoice
-from apps.accounting.models import Account, JournalEntry, JournalEntryLine
+from apps.procurement.models import Supplier, SupplierCategory, PurchaseOrder, PurchaseOrderItem, GoodsReceiptNote, SupplierInvoice, PurchaseOrderLine
+from apps.sales.models import SalesOrder, SalesOrderItem, Quotation, QuotationItem, CustomerInvoice, SalesOrderLine, QuotationLine
+from apps.accounting.models import Account, JournalEntry, JournalEntryLine, BankAccount
 from apps.payroll.models import Payslip, PayslipItem, SalaryComponent, SalaryStructure
-# from apps.projects.models import Project, Task (optional - may not exist)
-# from apps.assets.models import Asset (optional - may not exist)
-# from apps.expenses.models import ExpenseClaim (optional - may not exist)
-# from apps.support.models import SupportTicket (optional - may not exist)
+from apps.projects.models import Project, Task
+from apps.assets.models import Asset
+from apps.expenses.models import ExpenseClaim
+from apps.support.models import SupportTicket
 from apps.core.models import SequenceGenerator
 
 
@@ -28,6 +28,9 @@ from apps.core.models import SequenceGenerator
 
 class CompanySerializer(serializers.ModelSerializer):
     """Company master data."""
+    address = serializers.CharField(source='address_line_1', read_only=True)
+    state = serializers.CharField(source='state_province', read_only=True)
+
     class Meta:
         model = Company
         fields = [
@@ -43,6 +46,36 @@ class DepartmentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Department
         fields = ['id', 'code', 'name', 'description', 'company_id', 'company_name']
+
+
+class BranchSerializer(serializers.ModelSerializer):
+    """Organization branch."""
+    company_name = serializers.CharField(source='company.name', read_only=True)
+    
+    class Meta:
+        model = Branch
+        fields = ['id', 'code', 'name', 'company_id', 'company_name', 'city', 'state', 'country']
+
+
+class CustomerSerializer(serializers.ModelSerializer):
+    """CRM customer."""
+    class Meta:
+        model = Customer
+        fields = ['id', 'customer_code', 'name', 'legal_name', 'email', 'phone', 'website', 'credit_limit', 'status']
+
+
+class LeadSerializer(serializers.ModelSerializer):
+    """CRM lead."""
+    class Meta:
+        model = Lead
+        fields = ['id', 'lead_code', 'contact_name', 'company_name', 'email', 'phone', 'status', 'estimated_value']
+
+
+class OpportunitySerializer(serializers.ModelSerializer):
+    """CRM opportunity."""
+    class Meta:
+        model = Opportunity
+        fields = ['id', 'opportunity_code', 'title', 'deal_amount', 'expected_closing_date']
 
 
 class SequenceGeneratorSerializer(serializers.ModelSerializer):
@@ -144,7 +177,7 @@ class SalaryComponentSerializer(serializers.ModelSerializer):
 class PayslipLineSerializer(serializers.ModelSerializer):
     """Payslip line item."""
     class Meta:
-        model = PayslipLine
+        model = PayslipItem
         fields = ['id', 'component_code', 'component_name', 'component_type', 'amount']
 
 

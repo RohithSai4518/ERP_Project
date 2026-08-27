@@ -10,6 +10,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.core.models import TimeStampedModel
+from apps.procurement.models import PurchaseOrder, PurchaseOrderItem, GoodsReceiptNote, GoodsReceiptItem, SupplierInvoice
 
 
 class ProcurementMatchError(Exception):
@@ -174,7 +175,7 @@ class ThreeWayMatchService:
             received_qty = Decimal(str(grn_line_data.get('received_quantity', '0')))
             notes = grn_line_data.get('notes', '')
             
-            po_line = PurchaseOrder.objects.get_po_line(id=po_line_id)
+            po_line = PurchaseOrderItem.objects.get(id=po_line_id)
             
             # Check for overages (typically 5-10% tolerance allowed)
             overage_qty = received_qty - po_line.ordered_quantity
@@ -224,8 +225,7 @@ class ThreeWayMatchService:
                 'line_total': line_total
             })
         
-        grn.total_amount = total_grn_amount
-        grn.save(update_fields=['total_amount'])
+        grn.save()
         
         return {
             'grn_id': grn.id,
@@ -301,7 +301,7 @@ class ThreeWayMatchService:
             
             # Update PO line invoiced quantity
             po_line.invoiced_quantity += invoiced_qty
-            po_line.save(update_fields=['invoiced_quantity'])
+            po_line.save(update_fields=['billed_quantity'])
             
             total_invoice_amount += invoice_line.line_amount
             
@@ -329,8 +329,8 @@ class ThreeWayMatchService:
         
         # Determine invoice approval status based on matches
         failed_matches = [m for m in match_results if m['status'] != 'matched']
-        invoice.approval_status = 'pending_approval' if failed_matches else 'approved'
-        invoice.save(update_fields=['approval_status'])
+        invoice.status = 'pending_approval' if failed_matches else 'approved'
+        invoice.save(update_fields=['status'])
         
         return (
             {
@@ -381,7 +381,7 @@ class ThreeWayMatchService:
             qty_variance = abs(invoiced_qty - received_qty)
             qty_variance_pct = (qty_variance / received_qty * 100) if received_qty > 0 else Decimal('0.00')
             
-            if qty_variance_pct > qty_threshold:
+            if qty_variance > Decimal('0.00'):
                 status = ThreeWayMatchService.QUANTITY_VARIANCE
                 comments.append(
                     f"Quantity variance: Invoiced {invoiced_qty} vs "
@@ -393,7 +393,7 @@ class ThreeWayMatchService:
             price_variance = abs(invoiced_price - po_line.unit_price)
             price_variance_pct = (price_variance / po_line.unit_price * 100) if po_line.unit_price > 0 else Decimal('0.00')
             
-            if price_variance_pct > price_threshold:
+            if price_variance > Decimal('0.00'):
                 if status == ThreeWayMatchService.QUANTITY_VARIANCE:
                     status = ThreeWayMatchService.BOTH_VARIANCE
                 else:

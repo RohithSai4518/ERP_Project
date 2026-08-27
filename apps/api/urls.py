@@ -7,6 +7,7 @@ app_name = 'api'
 router = DefaultRouter()
 router.register('users', views.UserViewSet)
 router.register('companies', views.CompanyViewSet)
+router.register('branches', views.BranchViewSet)
 router.register('departments', views.DepartmentViewSet)
 router.register('employees', views.EmployeeViewSet)
 router.register('customers', views.CustomerViewSet)

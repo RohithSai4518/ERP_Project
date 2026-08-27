@@ -69,7 +69,7 @@ urlpatterns = [
     path('audit/', include('apps.audit.urls', namespace='audit')),
     
     # REST API Endpoints (v1)
-    # path('api/v1/', include('apps.api.urls', namespace='api')),  # Temporarily disabled for setup
+    path('api/', include('apps.api.urls', namespace='api')),
 ]
 
 if settings.DEBUG:

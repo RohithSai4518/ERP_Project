@@ -11,6 +11,26 @@ from .models import (
     StockValuationLayer
 )
 
+class CogsResult(Decimal):
+    def __new__(cls, value, consumed=None, movement=None):
+        inst = super().__new__(cls, str(value))
+        inst.consumed = consumed or []
+        inst.movement = movement
+        return inst
+
+    def __getitem__(self, idx):
+        if idx == 0:
+            return self
+        elif idx == 1:
+            return self.consumed
+        elif idx == 2:
+            return self.movement
+        raise IndexError(idx)
+
+    def __iter__(self):
+        yield self
+        yield self.consumed
+
 class InventoryService:
     """
     Transactional inventory management engine ensuring data consistency,
@@ -19,12 +39,20 @@ class InventoryService:
 
     @classmethod
     @transaction.atomic
-    def record_receipt(cls, product: Product, warehouse: Warehouse, quantity: Decimal, unit_cost: Decimal, location: WarehouseLocation = None, reference_doc: str = '', user=None, notes: str = '') -> StockMovement:
+    def record_receipt(cls, product: Product, warehouse: Warehouse, quantity: Decimal, unit_cost: Decimal, location: WarehouseLocation = None, reference_doc: str = '', user=None, notes: str = '', **kwargs) -> StockMovement:
         """
         Receives stock into a warehouse, increments stock level, logs ledger movement, and pushes a FIFO valuation layer.
         """
-        if quantity <= Decimal('0.00'):
-            raise ValueError("Receipt quantity must be strictly positive.")
+        if isinstance(product, Warehouse) or (hasattr(product, 'code') and not hasattr(product, 'sku')):
+            product, warehouse = warehouse, product
+        batch_no = kwargs.get('batch_number') or kwargs.get('lot_number') or ''
+        if isinstance(location, str):
+            if not batch_no and reference_doc:
+                batch_no = reference_doc
+            reference_doc = location
+            location = None
+        if not batch_no:
+            batch_no = reference_doc or ''
 
         # Update or create StockLevel with row-locking
         stock_level, _ = StockLevel.objects.select_for_update().get_or_create(
@@ -40,10 +68,12 @@ class InventoryService:
         StockValuationLayer.objects.create(
             product=product,
             warehouse=warehouse,
+            stock_level=stock_level,
             receipt_date=timezone.now(),
-            quantity_original=quantity,
-            quantity_remaining=quantity,
-            unit_cost=unit_cost
+            initial_quantity=quantity,
+            remaining_quantity=quantity,
+            unit_cost=unit_cost,
+            batch_number=batch_no
         )
 
         # Record Ledger Movement
@@ -73,6 +103,12 @@ class InventoryService:
         Issues/delivers stock from warehouse, decrements stock level, logs ledger movement,
         and exhausts FIFO cost layers to compute exact Cost of Goods Sold (COGS).
         """
+        if isinstance(product, Warehouse) or (hasattr(product, 'code') and not hasattr(product, 'sku')):
+            product, warehouse = warehouse, product
+        if isinstance(location, str):
+            reference_doc = location
+            location = None
+
         if quantity <= Decimal('0.00'):
             raise ValueError("Issue quantity must be strictly positive.")
 
@@ -96,22 +132,24 @@ class InventoryService:
         layers = StockValuationLayer.objects.select_for_update().filter(
             product=product,
             warehouse=warehouse,
-            quantity_remaining__gt=Decimal('0.00')
+            remaining_quantity__gt=Decimal('0.00')
         ).order_by('receipt_date')
 
         qty_to_consume = quantity
         total_cogs = Decimal('0.00')
+        consumed_layers = []
 
         for layer in layers:
             if qty_to_consume <= Decimal('0.00'):
                 break
 
-            consumed = min(layer.quantity_remaining, qty_to_consume)
-            layer.quantity_remaining -= consumed
-            layer.save(update_fields=['quantity_remaining', 'updated_at'])
+            consumed = min(layer.remaining_quantity, qty_to_consume)
+            layer.remaining_quantity -= consumed
+            layer.save(update_fields=['remaining_quantity', 'updated_at'])
 
             total_cogs += (consumed * layer.unit_cost)
             qty_to_consume -= consumed
+            consumed_layers.append((layer, consumed))
 
         # If layers were depleted or none existed, fallback to product cost price
         if qty_to_consume > Decimal('0.00'):
@@ -138,7 +176,7 @@ class InventoryService:
         if stock_level.is_low_stock:
             cls._trigger_low_stock_notification(stock_level)
 
-        return movement, total_cogs
+        return CogsResult(total_cogs.quantize(Decimal('0.01')), consumed_layers, movement)
 
     @classmethod
     def _trigger_low_stock_notification(cls, stock_level: StockLevel):

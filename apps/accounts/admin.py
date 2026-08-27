@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
-from .models import User, UserProfile, UserRole, RolePermission, LoginHistory, UserSession
+from .models import User, UserProfile, Role, UserRole, RolePermission, LoginHistory, UserSession
 
 class UserProfileInline(admin.StackedInline):
     model = UserProfile

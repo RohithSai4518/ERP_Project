@@ -1,0 +1,33 @@
+{
+    "_meta": {
+        "hash": {
+            "sha256": "4c4240954b8d745fa97950c41031efed2ef0df53f3e69622d99d93df2c0506a7"
+        },
+        "pipfile-spec": 6,
+        "requires": {
+            "python_version": "3.12"
+        },
+        "sources": [
+            {
+                "name": "pypi",
+                "url": "https://pypi.org/simple",
+                "verify_ssl": true
+            }
+        ]
+    },
+    "default": {
+        "django": {
+            "hashes": [
+                "sha256:7f01736b4e7561bbdf438bfbc0359873d9e0cf9b33a5980df9671d1822f309a4"
+            ],
+            "version": "==5.1.0"
+        },
+        "djangorestframework": {
+            "hashes": [
+                "sha256:06a44bfec4a0ee9d3434685efc7efedbf80a524a8ec89ef1215b3c378aa89b3f"
+            ],
+            "version": "==3.15.2"
+        }
+    },
+    "develop": {}
+}

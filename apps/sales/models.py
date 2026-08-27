@@ -247,3 +247,8 @@ class PaymentReceived(TimeStampedModel):
 
     def __str__(self):
         return f"{self.payment_number} - {self.customer.name}: ${self.amount:,.2f} on {self.payment_date}"
+
+# Backward compatibility aliases for serializers and tests
+SalesOrderLine = SalesOrderItem
+QuotationLine = QuotationItem
+

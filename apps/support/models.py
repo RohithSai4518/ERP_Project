@@ -71,6 +71,13 @@ class SupportTicket(TimeStampedModel, SoftDeleteModel):
         verbose_name_plural = "Support Tickets"
         ordering = ['-created_at']
 
+    def save(self, *args, **kwargs):
+        if not self.sla_due_at:
+            from django.utils import timezone
+            from datetime import timedelta
+            self.sla_due_at = timezone.now() + timedelta(hours=24)
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return f"{self.ticket_number} - {self.subject} [{self.get_status_display()}]"
 

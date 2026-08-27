@@ -44,11 +44,14 @@ class EarnedValueManagementEngine:
         vac = bac - eac
 
         # Health Classification
-        health_status = 'Good / On Track'
-        if cpi < Decimal('0.85') or spi < Decimal('0.85'):
-            health_status = 'Critical / Severe Delay or Overrun'
+        if cpi < Decimal('0.85'):
+            health_status = 'Critical Cost Overrun'
+        elif spi < Decimal('0.85'):
+            health_status = 'Critical Schedule Delay'
         elif cpi < Decimal('1.0') or spi < Decimal('1.0'):
             health_status = 'Warning / Minor Variance'
+        else:
+            health_status = 'Good / On Track'
 
         return {
             'budget_at_completion': bac,
