@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load erp_tags %}
+
+{% block title %}A/R Aging Analysis Report{% endblock %}
+{% block page_title %}Accounts Receivable Aging{% endblock %}
+
+{% block content %}
+<div class="ar-aging-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">Accounts Receivable (A/R) Aging Summary</h2>
+            <p style="color: var(--nexus-text-muted); font-size: 0.85rem;">Total Outstanding Customer Debt: <strong style="color: var(--nexus-danger);">{{ report.buckets.total|currency }}</strong></p>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+            <a href="{% url 'reports:ar_aging' %}?export=csv" class="nexus-btn btn-primary">📥 Export CSV Spreadsheet</a>
+            <button onclick="window.print();" class="nexus-btn btn-secondary">🖨️ Print Report</button>
+        </div>
+    </div>
+
+    <!-- Aging Summary Buckets -->
+    <div class="kpi-grid" style="margin-bottom: 1.5rem;">
+        <div class="kpi-card stat-success">
+            <div class="kpi-card-header"><span class="kpi-label">Current (0-30 Days)</span></div>
+            <div class="kpi-value" style="font-size: 1.3rem;">{{ report.buckets.current|currency }}</div>
+        </div>
+        <div class="kpi-card stat-warning">
+            <div class="kpi-card-header"><span class="kpi-label">31-60 Days Overdue</span></div>
+            <div class="kpi-value" style="font-size: 1.3rem;">{{ report.buckets.days_31_60|currency }}</div>
+        </div>
+        <div class="kpi-card stat-danger">
+            <div class="kpi-card-header"><span class="kpi-label">61-90 Days Overdue</span></div>
+            <div class="kpi-value" style="font-size: 1.3rem;">{{ report.buckets.days_61_90|currency }}</div>
+        </div>
+        <div class="kpi-card stat-danger">
+            <div class="kpi-card-header"><span class="kpi-label">90+ Days Overdue</span></div>
+            <div class="kpi-value" style="font-size: 1.3rem;">{{ report.buckets.days_90_plus|currency }}</div>
+        </div>
+    </div>
+
+    <!-- Itemized Aging Table -->
+    <div class="nexus-table-container">
+        <table class="nexus-table">
+            <thead>
+                <tr>
+                    <th>Invoice #</th>
+                    <th>Customer Name</th>
+                    <th>Invoice Date</th>
+                    <th>Due Date</th>
+                    <th>Overdue Days</th>
+                    <th>Total Invoiced</th>
+                    <th>Balance Due</th>
+                    <th>Aging Bucket</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for line in report.lines %}
+                <tr>
+                    <td><code>{{ line.invoice_number }}</code></td>
+                    <td><strong>{{ line.customer }}</strong></td>
+                    <td>{{ line.invoice_date|date:"M d, Y" }}</td>
+                    <td>{{ line.due_date|date:"M d, Y" }}</td>
+                    <td><strong>{{ line.overdue_days }} days</strong></td>
+                    <td>{{ line.total_amount|currency }}</td>
+                    <td style="color: var(--nexus-danger); font-weight: bold;">{{ line.balance_due|currency }}</td>
+                    <td>
+                        {% if line.bucket == 'current' %}
+                        <span class="badge-status active">Current</span>
+                        {% else %}
+                        <span class="badge-status void">{{ line.bucket }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" style="text-align: center; padding: 2rem; color: var(--nexus-text-muted);">No overdue invoices on file.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

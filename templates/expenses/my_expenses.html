@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load erp_tags %}
+
+{% block title %}My Expense Claims{% endblock %}
+{% block page_title %}My Expense Claims{% endblock %}
+
+{% block content %}
+<div class="my-expenses-container" style="max-width: 900px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">My Reimbursement Claims</h2>
+            <p style="color: var(--nexus-text-muted); font-size: 0.85rem;">Submit and track employee business expense claims.</p>
+        </div>
+        <button class="nexus-btn btn-primary" onclick="document.getElementById('newClaimModal').style.display='block';">+ New Expense Claim</button>
+    </div>
+
+    <div class="nexus-table-container">
+        <table class="nexus-table">
+            <thead>
+                <tr>
+                    <th>Claim #</th>
+                    <th>Title</th>
+                    <th>Date</th>
+                    <th>Total Amount</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in claims %}
+                <tr>
+                    <td><code>{{ c.claim_code }}</code></td>
+                    <td><strong>{{ c.title }}</strong></td>
+                    <td>{{ c.claim_date|date:"M d, Y" }}</td>
+                    <td><strong>{{ c.total_amount|currency }}</strong></td>
+                    <td><span class="badge-status active">{{ c.get_status_display }}</span></td>
+                    <td>
+                        <a href="{% url 'expenses:claim_detail' c.pk %}" class="nexus-btn btn-outline btn-sm">Manage Claim</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 2rem; color: var(--nexus-text-muted);">You have no submitted expense claims.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- New Claim Modal -->
+    <div id="newClaimModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: var(--nexus-bg-surface); max-width: 500px; margin: 5rem auto; border-radius: 12px; padding: 2rem; box-shadow: var(--nexus-shadow-xl);">
+            <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem;">➕ Create New Expense Claim</h3>
+            <form method="post">
+                {% csrf_token %}
+                <div style="margin-bottom: 1rem;">
+                    <label class="form-label">Claim Title *</label>
+                    {{ form.title }}
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <label class="form-label">Date</label>
+                    {{ form.claim_date }}
+                </div>
+                <div style="margin-bottom: 1.5rem;">
+                    <label class="form-label">Notes</label>
+                    {{ form.notes }}
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+                    <button type="button" class="nexus-btn btn-outline" onclick="document.getElementById('newClaimModal').style.display='none';">Cancel</button>
+                    <button type="submit" class="nexus-btn btn-primary">Create Draft Claim</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

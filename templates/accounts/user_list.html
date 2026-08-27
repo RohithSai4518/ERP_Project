@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}User Security Management{% endblock %}
+{% block page_title %}Users & Security{% endblock %}
+
+{% block content %}
+<div class="user-list-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">System User Directory</h2>
+            <p style="color: var(--nexus-text-muted); font-size: 0.85rem;">Manage employee user accounts, access roles, and permissions.</p>
+        </div>
+        <div style="display: flex; gap: 0.75rem;">
+            <a href="{% url 'accounts:role_list' %}" class="nexus-btn btn-outline">🛡️ Manage Roles</a>
+            <a href="{% url 'accounts:user_create' %}" class="nexus-btn btn-primary">+ Add New User</a>
+        </div>
+    </div>
+
+    <!-- Search & Filters -->
+    <div class="nexus-card" style="padding: 1rem; margin-bottom: 1rem;">
+        <form method="get" style="display: flex; gap: 1rem;">
+            <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Search username, name, email..." class="form-control" style="max-width: 350px;">
+            <select name="user_type" class="form-select" style="max-width: 200px;">
+                <option value="">All Roles</option>
+                <option value="admin" {% if request.GET.user_type == 'admin' %}selected{% endif %}>Administrator</option>
+                <option value="manager" {% if request.GET.user_type == 'manager' %}selected{% endif %}>Manager</option>
+                <option value="employee" {% if request.GET.user_type == 'employee' %}selected{% endif %}>Employee</option>
+            </select>
+            <button type="submit" class="nexus-btn btn-secondary">Filter</button>
+        </form>
+    </div>
+
+    <div class="nexus-table-container">
+        <table class="nexus-table">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Email</th>
+                    <th>Role / Type</th>
+                    <th>Status</th>
+                    <th>Last Login</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <span class="avatar-circle">{{ u.first_name|default:u.username|slice:":1"|upper }}</span>
+                            <div>
+                                <strong>{{ u.get_full_name|default:u.username }}</strong>
+                                <div style="font-size: 0.75rem; color: var(--nexus-text-muted);">@{{ u.username }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ u.email }}</td>
+                    <td><span class="badge-status active">{{ u.user_type|title }}</span></td>
+                    <td>
+                        {% if u.is_active %}
+                        <span class="badge-status active">Active</span>
+                        {% else %}
+                        <span class="badge-status void">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ u.last_login|date:"M d, Y H:i"|default:"Never" }}</td>
+                    <td>
+                        <a href="{% url 'accounts:user_edit' u.pk %}" class="nexus-btn btn-outline btn-sm">Edit</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 2rem; color: var(--nexus-text-muted);">No users found matching query.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

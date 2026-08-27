@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Helpdesk Support Tickets{% endblock %}
+{% block page_title %}Support &amp; Helpdesk{% endblock %}
+
+{% block content %}
+<div class="support-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">Customer Support &amp; Issue Tracking</h2>
+            <p style="color: var(--nexus-text-muted); font-size: 0.85rem;">Open SLA Queue: <strong style="color: var(--nexus-primary);">{{ open_count }} Active Tickets</strong></p>
+        </div>
+        <a href="{% url 'support:ticket_create' %}" class="nexus-btn btn-primary">+ Create Support Ticket</a>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="nexus-card" style="padding: 1rem; margin-bottom: 1.25rem;">
+        <form method="get" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Search ticket #, subject, contact..." class="form-control" style="max-width: 320px;">
+            <select name="status" class="form-select" style="max-width: 180px;">
+                <option value="">All Statuses</option>
+                {% for code, label in statuses %}
+                <option value="{{ code }}" {% if request.GET.status == code %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <select name="priority" class="form-select" style="max-width: 180px;">
+                <option value="">All Priorities</option>
+                {% for code, label in priorities %}
+                <option value="{{ code }}" {% if request.GET.priority == code %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="nexus-btn btn-secondary">Filter</button>
+        </form>
+    </div>
+
+    <div class="nexus-table-container">
+        <table class="nexus-table">
+            <thead>
+                <tr>
+                    <th>Ticket #</th>
+                    <th>Subject</th>
+                    <th>Customer</th>
+                    <th>Category</th>
+                    <th>Priority</th>
+                    <th>SLA Deadline</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in tickets %}
+                <tr>
+                    <td><code>{{ t.ticket_number }}</code></td>
+                    <td>
+                        <a href="{% url 'support:ticket_detail' t.pk %}" style="font-weight: 600;">
+                            {{ t.subject }}
+                        </a>
+                    </td>
+                    <td>{{ t.customer.name|default:t.contact_name }}</td>
+                    <td>{{ t.category.name }}</td>
+                    <td>
+                        {% if t.priority == 'urgent' or t.priority == 'high' %}
+                        <span class="badge-status void">{{ t.get_priority_display }}</span>
+                        {% else %}
+                        <span class="badge-status draft">{{ t.get_priority_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {{ t.sla_due_at|date:"M d, H:i" }}
+                        {% if t.is_overdue %}
+                        <span style="color: var(--nexus-danger); font-size: 0.75rem; font-weight: bold;">(SLA Breach)</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if t.status == 'resolved' or t.status == 'closed' %}
+                        <span class="badge-status active">{{ t.get_status_display }}</span>
+                        {% elif t.status == 'in_progress' %}
+                        <span class="badge-status pending">In Progress</span>
+                        {% else %}
+                        <span class="badge-status draft">{{ t.get_status_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'support:ticket_detail' t.pk %}" class="nexus-btn btn-outline btn-sm">Inspect</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" style="text-align: center; padding: 2rem; color: var(--nexus-text-muted);">No support tickets found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

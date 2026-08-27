@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if object %}Edit Customer{% else %}Add New Customer{% endif %}{% endblock %}
+{% block page_title %}Customer Management{% endblock %}
+
+{% block content %}
+<div class="customer-form-container" style="max-width: 900px; margin: 0 auto;">
+    <div class="nexus-card">
+        <div class="card-header">
+            <h3 class="card-title">{% if object %}✏️ Edit Customer: {{ object.name }}{% else %}➕ Register New Customer Account{% endif %}</h3>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 1rem; color: var(--nexus-primary);">1. Company Identity & Category</h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div>
+                        <label class="form-label">Customer ID Code</label>
+                        {{ form.customer_code }}
+                    </div>
+                    <div>
+                        <label class="form-label">Account Category</label>
+                        {{ form.category }}
+                    </div>
+                    <div>
+                        <label class="form-label">Commercial / Trade Name *</label>
+                        {{ form.name }}
+                    </div>
+                    <div>
+                        <label class="form-label">Legal Name</label>
+                        {{ form.legal_name }}
+                    </div>
+                    <div>
+                        <label class="form-label">Tax / VAT Identifier</label>
+                        {{ form.tax_identifier }}
+                    </div>
+                    <div>
+                        <label class="form-label">Account Currency</label>
+                        {{ form.currency }}
+                    </div>
+                </div>
+
+                <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 1rem; color: var(--nexus-primary);">2. Contact & Commercial Terms</h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div>
+                        <label class="form-label">Email Address</label>
+                        {{ form.email }}
+                    </div>
+                    <div>
+                        <label class="form-label">Phone Number</label>
+                        {{ form.phone }}
+                    </div>
+                    <div>
+                        <label class="form-label">Website</label>
+                        {{ form.website }}
+                    </div>
+                    <div>
+                        <label class="form-label">Payment Terms (Days)</label>
+                        {{ form.payment_terms_days }}
+                    </div>
+                    <div>
+                        <label class="form-label">Credit Limit ($)</label>
+                        {{ form.credit_limit }}
+                    </div>
+                    <div>
+                        <label class="form-label">Active Account</label>
+                        <div style="margin-top: 0.5rem;">
+                            {{ form.is_active }} Active & Eligible for Orders
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+                    <a href="{% url 'crm:customer_list' %}" class="nexus-btn btn-outline">Cancel</a>
+                    <button type="submit" class="nexus-btn btn-primary">Save Customer Account</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

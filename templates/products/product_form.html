@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if object %}Edit Product{% else %}Add New Product{% endif %}{% endblock %}
+{% block page_title %}Product Catalog{% endblock %}
+
+{% block content %}
+<div class="product-form-container" style="max-width: 900px; margin: 0 auto;">
+    <div class="nexus-card">
+        <div class="card-header">
+            <h3 class="card-title">{% if object %}✏️ Edit Product: {{ object.name }}{% else %}➕ Add Product to Catalog{% endif %}</h3>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 1rem; color: var(--nexus-primary);">1. Product Identity</h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div>
+                        <label class="form-label">SKU (Stock Keeping Unit)</label>
+                        {{ form.sku }}
+                    </div>
+                    <div>
+                        <label class="form-label">Product Name *</label>
+                        {{ form.name }}
+                    </div>
+                    <div>
+                        <label class="form-label">Category</label>
+                        {{ form.category }}
+                    </div>
+                    <div>
+                        <label class="form-label">Unit of Measure (UOM)</label>
+                        {{ form.uom }}
+                    </div>
+                    <div>
+                        <label class="form-label">Barcode / EAN-13</label>
+                        {{ form.barcode }}
+                    </div>
+                    <div>
+                        <label class="form-label">Brand</label>
+                        {{ form.brand }}
+                    </div>
+                </div>
+
+                <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 1rem; color: var(--nexus-primary);">2. Pricing & Costing</h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div>
+                        <label class="form-label">Standard Cost Price ($)</label>
+                        {{ form.cost_price }}
+                    </div>
+                    <div>
+                        <label class="form-label">Standard Selling Price ($)</label>
+                        {{ form.selling_price }}
+                    </div>
+                    <div>
+                        <label class="form-label">Tax Rate</label>
+                        {{ form.tax }}
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <label class="form-label">Product Description</label>
+                    {{ form.description }}
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+                    <a href="{% url 'products:product_list' %}" class="nexus-btn btn-outline">Cancel</a>
+                    <button type="submit" class="nexus-btn btn-primary">Save Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

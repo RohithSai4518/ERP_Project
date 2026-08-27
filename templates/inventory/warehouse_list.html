@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Warehouses & Distribution Centers{% endblock %}
+{% block page_title %}Warehouse Facilities{% endblock %}
+
+{% block content %}
+<div class="warehouse-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">Warehouses & Storage Facilities</h2>
+            <p style="color: var(--nexus-text-muted); font-size: 0.85rem;">Storage hubs, fulfillment centers, and depot locations.</p>
+        </div>
+        <div style="display: flex; gap: 0.75rem;">
+            <a href="{% url 'inventory:stock_list' %}" class="nexus-btn btn-outline">&larr; Stock Matrix</a>
+            <a href="{% url 'inventory:warehouse_create' %}" class="nexus-btn btn-primary">+ Add Warehouse</a>
+        </div>
+    </div>
+
+    <div class="nexus-table-container">
+        <table class="nexus-table">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Warehouse Name</th>
+                    <th>Branch / City</th>
+                    <th>Warehouse Manager</th>
+                    <th>Default Hub</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for wh in warehouses %}
+                <tr>
+                    <td><code>{{ wh.code }}</code></td>
+                    <td>
+                        <a href="{% url 'inventory:warehouse_detail' wh.pk %}" style="font-weight: 600;">
+                            {{ wh.name }}
+                        </a>
+                    </td>
+                    <td>{{ wh.city }}, {{ wh.state }}</td>
+                    <td>{{ wh.manager.get_full_name|default:"Not Assigned" }}</td>
+                    <td>
+                        {% if wh.is_default %}
+                        <span class="badge-status active">Default</span>
+                        {% else %}
+                        —
+                        {% endif %}
+                    </td>
+                    <td><span class="badge-status active">Active</span></td>
+                    <td>
+                        <a href="{% url 'inventory:warehouse_detail' wh.pk %}" class="nexus-btn btn-outline btn-sm">Inspect Hub</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 2rem; color: var(--nexus-text-muted);">No warehouses configured.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

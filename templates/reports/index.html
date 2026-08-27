@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Enterprise Report Center{% endblock %}
+{% block page_title %}Reports &amp; Data Exports{% endblock %}
+
+{% block content %}
+<div class="reports-container">
+    <div style="margin-bottom: 1.5rem;">
+        <h2 style="font-size: 1.25rem; font-weight: 700;">Standard Enterprise Financial &amp; Operational Reports</h2>
+        <p style="color: var(--nexus-text-muted); font-size: 0.85rem;">Pre-built analytical reports with real-time computation and streaming CSV/Excel data exports.</p>
+    </div>
+
+    <div class="matrix-grid">
+        <!-- AR Aging -->
+        <a href="{% url 'reports:ar_aging' %}" class="matrix-card">
+            <span class="matrix-icon">💳</span>
+            <span class="matrix-name">A/R Aging Analysis Report</span>
+            <span class="matrix-desc">Accounts receivable categorized into 0-30, 31-60, 61-90, 90+ days past due.</span>
+        </a>
+
+        <!-- Inventory Valuation -->
+        <a href="{% url 'reports:inventory_valuation' %}" class="matrix-card">
+            <span class="matrix-icon">📦</span>
+            <span class="matrix-name">Inventory Valuation Report</span>
+            <span class="matrix-desc">Itemized stock valuation, cost bases, and quantities across all warehouse locations.</span>
+        </a>
+
+        <!-- Trial Balance -->
+        <a href="{% url 'accounting:trial_balance' %}" class="matrix-card">
+            <span class="matrix-icon">⚖️</span>
+            <span class="matrix-name">Financial Trial Balance</span>
+            <span class="matrix-desc">Debit/Credit ledger equality proof across the Chart of Accounts.</span>
+        </a>
+
+        <!-- Profit and Loss -->
+        <a href="{% url 'accounting:income_statement' %}" class="matrix-card">
+            <span class="matrix-icon">💵</span>
+            <span class="matrix-name">Income Statement (P&amp;L)</span>
+            <span class="matrix-desc">Revenue, COGS, gross margins, OPEX, and net bottom-line income.</span>
+        </a>
+
+        <!-- Balance Sheet -->
+        <a href="{% url 'accounting:balance_sheet' %}" class="matrix-card">
+            <span class="matrix-icon">📈</span>
+            <span class="matrix-name">Balance Sheet Statement</span>
+            <span class="matrix-desc">Complete financial position: Assets = Liabilities + Equity.</span>
+        </a>
+
+        <!-- Attendance Register -->
+        <a href="{% url 'attendance:attendance_list' %}" class="matrix-card">
+            <span class="matrix-icon">⏱️</span>
+            <span class="matrix-name">Attendance &amp; Punctuality Register</span>
+            <span class="matrix-desc">Daily employee check-in/out logs, working hours, and late arrival variances.</span>
+        </a>
+    </div>
+</div>
+{% endblock %}

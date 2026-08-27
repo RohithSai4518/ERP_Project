@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Organizational Chart{% endblock %}
+{% block page_title %}Organization Chart{% endblock %}
+
+{% block content %}
+<div class="org-chart-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">Executive Hierarchy & Org Chart</h2>
+            <p style="color: var(--nexus-text-muted); font-size: 0.85rem;">Reporting relationships from CEO down to functional teams.</p>
+        </div>
+        <a href="{% url 'employees:employee_list' %}" class="nexus-btn btn-outline">&larr; Back to Directory</a>
+    </div>
+
+    <div class="nexus-card" style="padding: 2rem; overflow-x: auto;">
+        <div class="org-chart-tree">
+            {% if org_tree %}
+            <ul>
+                {% for node in org_tree %}
+                <li>
+                    <div class="org-node-card">
+                        <div class="org-node-title">{{ node.employee.get_full_name }}</div>
+                        <div class="org-node-sub">{{ node.employee.job_position.title|default:"Executive" }}</div>
+                        <div style="font-size: 0.7rem; color: var(--nexus-primary); margin-top: 4px;">{{ node.employee.department.name|default:"Corporate" }}</div>
+                    </div>
+                    {% if node.subordinates %}
+                    <ul>
+                        {% for sub in node.subordinates %}
+                        <li>
+                            <div class="org-node-card">
+                                <div class="org-node-title">{{ sub.employee.get_full_name }}</div>
+                                <div class="org-node-sub">{{ sub.employee.job_position.title|default:"Lead" }}</div>
+                                <div style="font-size: 0.7rem; color: var(--nexus-primary); margin-top: 4px;">{{ sub.employee.department.name }}</div>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p style="text-align: center; color: var(--nexus-text-muted);">No organizational hierarchy nodes available.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

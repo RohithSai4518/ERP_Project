@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% load erp_tags %}
+
+{% block title %}Asset {{ asset.asset_code }} - {{ asset.name }}{% endblock %}
+{% block page_title %}Fixed Asset Master Record{% endblock %}
+
+{% block content %}
+<div class="asset-detail-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <a href="{% url 'assets:asset_list' %}" class="nexus-btn btn-outline">&larr; Back to Assets</a>
+        <div style="display: flex; gap: 0.5rem;">
+            {% if asset.status != 'assigned' %}
+            <button class="nexus-btn btn-primary" onclick="document.getElementById('assignModal').style.display='block';">👤 Assign to Employee</button>
+            {% else %}
+            <form method="post" action="{% url 'assets:asset_return' asset.pk %}" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="nexus-btn btn-secondary">📥 Return to Storage</button>
+            </form>
+            {% endif %}
+            <button class="nexus-btn btn-outline" onclick="document.getElementById('maintModal').style.display='block';">🔧 Log Maintenance</button>
+        </div>
+    </div>
+
+    <!-- Asset Card -->
+    <div class="nexus-card" style="padding: 1.5rem; margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <h2 style="font-size: 1.5rem; font-weight: 700;">{{ asset.name }}</h2>
+                    <span class="badge-status active">{{ asset.get_status_display }}</span>
+                </div>
+                <p style="color: var(--nexus-text-muted); font-size: 0.9rem;">
+                    Tag: <code>{{ asset.asset_code }}</code> &bull; Category: {{ asset.category.name }} &bull; Serial: <code>{{ asset.serial_number|default:"N/A" }}</code>
+                </p>
+                <div style="margin-top: 0.75rem; font-size: 0.85rem;">
+                    👤 Currently Assigned: <strong>{{ asset.assigned_to.get_full_name|default:"In Central Storage" }}</strong>
+                </div>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--nexus-text-muted);">Current Book Value</div>
+                <div style="font-size: 1.75rem; font-weight: 800; color: var(--nexus-primary);">{{ asset.current_book_value|currency }}</div>
+                <div style="font-size: 0.85rem; color: var(--nexus-text-muted);">Original Cost: {{ asset.purchase_cost|currency }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Depreciation Schedules -->
+    <div class="nexus-card">
+        <div class="card-header">
+            <h3 class="card-title">📉 Annual Depreciation Schedule ({{ asset.category.get_depreciation_method_display }})</h3>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            <table class="nexus-table">
+                <thead>
+                    <tr>
+                        <th>Fiscal Year</th>
+                        <th>Beginning Book Value</th>
+                        <th>Annual Depreciation</th>
+                        <th>Accumulated Depreciation</th>
+                        <th>Ending Book Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sch in schedules %}
+                    <tr>
+                        <td><strong>Year {{ sch.year }}</strong></td>
+                        <td>{{ sch.start_value|currency }}</td>
+                        <td style="color: var(--nexus-danger); font-weight: bold;">- {{ sch.depreciation_amount|currency }}</td>
+                        <td>{{ sch.accumulated_depreciation|currency }}</td>
+                        <td><strong style="color: var(--nexus-primary);">{{ sch.end_value|currency }}</strong></td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 1.5rem; color: var(--nexus-text-muted);">No depreciation schedule available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Assign Modal -->
+    <div id="assignModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: var(--nexus-bg-surface); max-width: 500px; margin: 5rem auto; border-radius: 12px; padding: 2rem; box-shadow: var(--nexus-shadow-xl);">
+            <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem;">👤 Assign Asset to Employee</h3>
+            <form method="post" action="{% url 'assets:asset_assign' asset.pk %}">
+                {% csrf_token %}
+                <div style="margin-bottom: 1rem;">
+                    <label class="form-label">Employee *</label>
+                    <select name="employee" class="form-select" required>
+                        <option value="">Select employee...</option>
+                        {% for emp in employees %}
+                        <option value="{{ emp.id }}">{{ emp.employee_number }} - {{ emp.get_full_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div style="margin-bottom: 1.5rem;">
+                    <label class="form-label">Condition on Assignment</label>
+                    <input type="text" name="condition" class="form-control" value="Good Condition / Fully Functional">
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+                    <button type="button" class="nexus-btn btn-outline" onclick="document.getElementById('assignModal').style.display='none';">Cancel</button>
+                    <button type="submit" class="nexus-btn btn-primary">Confirm Assignment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Maintenance Modal -->
+    <div id="maintModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: var(--nexus-bg-surface); max-width: 500px; margin: 5rem auto; border-radius: 12px; padding: 2rem; box-shadow: var(--nexus-shadow-xl);">
+            <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem;">🔧 Log Asset Maintenance</h3>
+            <form method="post" action="{% url 'assets:add_maintenance' asset.pk %}">
+                {% csrf_token %}
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                    <div>
+                        <label class="form-label">Service Date</label>
+                        {{ maintenance_form.service_date }}
+                    </div>
+                    <div>
+                        <label class="form-label">Maintenance Type</label>
+                        {{ maintenance_form.maintenance_type }}
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                    <div>
+                        <label class="form-label">Cost ($)</label>
+                        {{ maintenance_form.cost }}
+                    </div>
+                    <div>
+                        <label class="form-label">Service Provider</label>
+                        {{ maintenance_form.service_provider }}
+                    </div>
+                </div>
+                <div style="margin-bottom: 1.5rem;">
+                    <label class="form-label">Service Notes</label>
+                    {{ maintenance_form.description }}
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+                    <button type="button" class="nexus-btn btn-outline" onclick="document.getElementById('maintModal').style.display='none';">Cancel</button>
+                    <button type="submit" class="nexus-btn btn-primary">Save Maintenance Log</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

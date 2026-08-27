@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Stock Transfer{% endblock %}
+{% block page_title %}New Stock Transfer{% endblock %}
+
+{% block content %}
+<div class="transfer-form-container" style="max-width: 700px; margin: 0 auto;">
+    <div class="nexus-card">
+        <div class="card-header">
+            <h3 class="card-title">🚚 Create Inter-Warehouse Transfer Order</h3>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem;">
+                    <div>
+                        <label class="form-label">Source Warehouse (Origin) *</label>
+                        {{ form.source_warehouse }}
+                    </div>
+                    <div>
+                        <label class="form-label">Destination Warehouse *</label>
+                        {{ form.destination_warehouse }}
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <label class="form-label">Transfer Notes / Reason</label>
+                    {{ form.notes }}
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+                    <a href="{% url 'inventory:transfer_list' %}" class="nexus-btn btn-outline">Cancel</a>
+                    <button type="submit" class="nexus-btn btn-primary">Create Transfer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

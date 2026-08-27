@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% load erp_tags %}
+
+{% block title %}Payroll Periods{% endblock %}
+{% block page_title %}Payroll Management{% endblock %}
+
+{% block content %}
+<div class="payroll-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">Monthly Payroll Processing Batches</h2>
+            <p style="color: var(--nexus-text-muted); font-size: 0.85rem;">Calculates base salary, allowances, overtime, progressive tax brackets, and disbursements.</p>
+        </div>
+        <a href="{% url 'payroll:structures' %}" class="nexus-btn btn-outline">📐 Salary Structures</a>
+    </div>
+
+    <div class="nexus-table-container">
+        <table class="nexus-table">
+            <thead>
+                <tr>
+                    <th>Period Code</th>
+                    <th>Name</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Payment Date</th>
+                    <th>Total Gross</th>
+                    <th>Total Net Pay</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in periods %}
+                <tr>
+                    <td><code>{{ p.code }}</code></td>
+                    <td><strong>{{ p.name }}</strong></td>
+                    <td>{{ p.start_date|date:"M d, Y" }}</td>
+                    <td>{{ p.end_date|date:"M d, Y" }}</td>
+                    <td>{{ p.payment_date|date:"M d, Y" }}</td>
+                    <td>{{ p.total_gross_pay|currency }}</td>
+                    <td style="color: var(--nexus-success); font-weight: bold;">{{ p.total_net_pay|currency }}</td>
+                    <td>
+                        {% if p.status == 'closed' %}
+                        <span class="badge-status active">Disbursed</span>
+                        {% elif p.status == 'processed' %}
+                        <span class="badge-status pending">Processed / Ready</span>
+                        {% else %}
+                        <span class="badge-status draft">Draft</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if p.status == 'draft' %}
+                        <form method="post" action="{% url 'payroll:process_period' p.pk %}" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="nexus-btn btn-primary btn-sm">⚡ Process Batch</button>
+                        </form>
+                        {% else %}
+                        <span style="font-size: 0.75rem; color: var(--nexus-text-muted);">{{ p.payslips.count }} Payslips</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" style="text-align: center; padding: 2rem; color: var(--nexus-text-muted);">No payroll periods configured.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

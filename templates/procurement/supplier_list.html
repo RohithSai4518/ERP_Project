@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Suppliers Directory{% endblock %}
+{% block page_title %}Suppliers & Vendors{% endblock %}
+
+{% block content %}
+<div class="suppliers-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">Supplier & Vendor Master Directory</h2>
+            <p style="color: var(--nexus-text-muted); font-size: 0.85rem;">Total Suppliers: <strong>{{ total_suppliers }}</strong></p>
+        </div>
+        <div style="display: flex; gap: 0.75rem;">
+            <a href="{% url 'procurement:po_list' %}" class="nexus-btn btn-outline">📋 Purchase Orders</a>
+            <a href="{% url 'procurement:supplier_create' %}" class="nexus-btn btn-primary">+ Add New Supplier</a>
+        </div>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="nexus-card" style="padding: 1rem; margin-bottom: 1.25rem;">
+        <form method="get" style="display: flex; gap: 1rem;">
+            <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Search supplier ID, name, email, phone..." class="form-control" style="max-width: 350px;">
+            <button type="submit" class="nexus-btn btn-secondary">Filter</button>
+        </form>
+    </div>
+
+    <div class="nexus-table-container">
+        <table class="nexus-table">
+            <thead>
+                <tr>
+                    <th>Vendor Code</th>
+                    <th>Supplier Name</th>
+                    <th>Category</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Terms</th>
+                    <th>Rating</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in suppliers %}
+                <tr>
+                    <td><code>{{ s.supplier_code }}</code></td>
+                    <td>
+                        <a href="{% url 'procurement:supplier_detail' s.pk %}" style="font-weight: 600;">
+                            {{ s.name }}
+                        </a>
+                    </td>
+                    <td>{{ s.category.name|default:"General Supplier" }}</td>
+                    <td>{{ s.email }}</td>
+                    <td>{{ s.phone }}</td>
+                    <td>{{ s.payment_terms_days }} Days</td>
+                    <td>⭐ {{ s.rating_score }}/5.0</td>
+                    <td>
+                        {% if s.is_active %}
+                        <span class="badge-status active">Active</span>
+                        {% else %}
+                        <span class="badge-status void">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'procurement:supplier_detail' s.pk %}" class="nexus-btn btn-outline btn-sm">Vendor 360&deg;</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" style="text-align: center; padding: 2rem; color: var(--nexus-text-muted);">No suppliers found matching criteria.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

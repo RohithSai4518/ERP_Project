@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Transfer {{ transfer.transfer_code }}{% endblock %}
+{% block page_title %}Stock Transfer Order{% endblock %}
+
+{% block content %}
+<div class="transfer-detail-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <a href="{% url 'inventory:transfer_list' %}" class="nexus-btn btn-outline">&larr; Back to Transfers</a>
+        {% if transfer.status != 'completed' %}
+        <form method="post" action="{% url 'inventory:transfer_execute' transfer.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="nexus-btn btn-success">⚡ Execute & Process Transfer</button>
+        </form>
+        {% endif %}
+    </div>
+
+    <div class="nexus-card" style="padding: 1.5rem; margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+                <h2 style="font-size: 1.4rem; font-weight: 700;">{{ transfer.transfer_code }}</h2>
+                <p style="color: var(--nexus-text-muted); font-size: 0.9rem;">
+                    From <strong>{{ transfer.source_warehouse.name }}</strong> &rarr; To <strong>{{ transfer.destination_warehouse.name }}</strong>
+                </p>
+                <div style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--nexus-text-muted);">
+                    Requested by {{ transfer.requested_by.username }} on {{ transfer.created_at|date:"M d, Y H:i" }}
+                </div>
+            </div>
+            <div>
+                <span class="badge-status {% if transfer.status == 'completed' %}active{% else %}pending{% endif %}">
+                    {{ transfer.get_status_display }}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transfer Items -->
+    <div class="nexus-card">
+        <div class="card-header">
+            <h3 class="card-title">📦 Transfer Line Items</h3>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            <table class="nexus-table">
+                <thead>
+                    <tr>
+                        <th>Product SKU</th>
+                        <th>Product Name</th>
+                        <th>Requested Qty</th>
+                        <th>Transferred Qty</th>
+                        <th>Received Qty</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td><code>{{ item.product.sku }}</code></td>
+                        <td><strong>{{ item.product.name }}</strong></td>
+                        <td>{{ item.requested_quantity }}</td>
+                        <td>{{ item.transferred_quantity }}</td>
+                        <td style="color: var(--nexus-success); font-weight: bold;">{{ item.received_quantity }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 1.5rem; color: var(--nexus-text-muted);">No items in this transfer.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

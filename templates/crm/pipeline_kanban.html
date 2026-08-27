@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% load erp_tags %}
+
+{% block title %}Sales Pipeline Kanban{% endblock %}
+{% block page_title %}Sales Pipeline Kanban{% endblock %}
+
+{% block content %}
+<div class="pipeline-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">Opportunity & Deal Stages Kanban</h2>
+            <p style="color: var(--nexus-text-muted); font-size: 0.85rem;">Drag and drop opportunities between pipeline stages.</p>
+        </div>
+        <a href="{% url 'crm:customer_list' %}" class="nexus-btn btn-outline">&larr; Customers</a>
+    </div>
+
+    <!-- Kanban Board Canvas -->
+    <div class="kanban-board">
+        {% for stage in pipeline_data %}
+        <div class="kanban-column" data-stage-id="{{ stage.stage.id }}">
+            <div class="kanban-column-header">
+                <span>{{ stage.stage.name }}</span>
+                <span class="kanban-counter">{{ stage.opportunities|length }}</span>
+            </div>
+            <div class="kanban-cards-container">
+                {% for opp in stage.opportunities %}
+                <div class="kanban-card" data-item-id="{{ opp.id }}">
+                    <div class="kanban-card-title">{{ opp.title }}</div>
+                    <div style="font-size: 0.8rem; color: var(--nexus-primary); font-weight: 600;">
+                        {{ opp.customer.name }}
+                    </div>
+                    <div class="kanban-card-meta">
+                        <strong>{{ opp.expected_revenue|currency }}</strong>
+                        <span>{{ opp.probability_percent }}% Prob</span>
+                    </div>
+                </div>
+                {% empty %}
+                <div style="text-align: center; padding: 1.5rem; color: var(--nexus-text-muted); font-size: 0.75rem;">
+                    No deals in this stage
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/nexus-kanban.js"></script>
+{% endblock %}

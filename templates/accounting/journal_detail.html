@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load erp_tags %}
+
+{% block title %}Journal Entry {{ jv.entry_number }}{% endblock %}
+{% block page_title %}Journal Entry Detail{% endblock %}
+
+{% block content %}
+<div class="jv-detail-container" style="max-width: 900px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <a href="{% url 'accounting:journal_list' %}" class="nexus-btn btn-outline">&larr; Back to Journal Entries</a>
+        <button onclick="window.print();" class="nexus-btn btn-secondary">🖨️ Print Voucher</button>
+    </div>
+
+    <!-- JV Overview Card -->
+    <div class="nexus-card" style="padding: 1.5rem; margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+                <h2 style="font-size: 1.4rem; font-weight: 700;">{{ jv.entry_number }}</h2>
+                <p style="color: var(--nexus-text-muted); font-size: 0.9rem;">
+                    Type: <strong>{{ jv.get_entry_type_display }}</strong> &bull; Date: {{ jv.entry_date|date:"M d, Y" }} &bull; Ref: <code>{{ jv.reference_document|default:"None" }}</code>
+                </p>
+                <div style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--nexus-text-muted);">
+                    Posted by {{ jv.posted_by.username|default:"System" }} on {{ jv.posted_at|date:"M d, Y H:i" }}
+                </div>
+            </div>
+            <div style="text-align: right;">
+                <span class="badge-status active">POSTED TO GENERAL LEDGER</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Double-Entry Lines Table -->
+    <div class="nexus-card">
+        <div class="card-header">
+            <h3 class="card-title">⚖️ Double-Entry Debit / Credit Breakdown</h3>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            <table class="nexus-table">
+                <thead>
+                    <tr>
+                        <th>Account Code</th>
+                        <th>Account Title</th>
+                        <th>Description / Memo</th>
+                        <th>Partner</th>
+                        <th style="text-align: right;">Debit (Dr)</th>
+                        <th style="text-align: right;">Credit (Cr)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for line in lines %}
+                    <tr>
+                        <td><code>{{ line.account.code }}</code></td>
+                        <td><strong>{{ line.account.name }}</strong></td>
+                        <td>{{ line.description|default:"—" }}</td>
+                        <td>{{ line.partner_name|default:"—" }}</td>
+                        <td style="text-align: right; font-weight: {% if line.debit_amount > 0 %}bold{% else %}normal{% endif %};">
+                            {% if line.debit_amount > 0 %}{{ line.debit_amount|currency }}{% else %}—{% endif %}
+                        </td>
+                        <td style="text-align: right; font-weight: {% if line.credit_amount > 0 %}bold{% else %}normal{% endif %};">
+                            {% if line.credit_amount > 0 %}{{ line.credit_amount|currency }}{% else %}—{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr style="font-weight: 800; font-size: 1rem; background: var(--nexus-bg-muted);">
+                        <td colspan="4" style="text-align: right;">Total Voucher Balance:</td>
+                        <td style="text-align: right; color: var(--nexus-primary);">{{ jv.total_debit|currency }}</td>
+                        <td style="text-align: right; color: var(--nexus-primary);">{{ jv.total_credit|currency }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

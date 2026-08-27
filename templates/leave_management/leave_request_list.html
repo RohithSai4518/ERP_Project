@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Leave Requests{% endblock %}
+{% block page_title %}Leave Requests & Approvals{% endblock %}
+
+{% block content %}
+<div class="leave-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">Employee Leave Application Queue</h2>
+            <p style="color: var(--nexus-text-muted); font-size: 0.85rem;">Pending Review: <strong>{{ pending_count }}</strong></p>
+        </div>
+        <div style="display: flex; gap: 0.75rem;">
+            <a href="{% url 'leave_management:holiday_calendar' %}" class="nexus-btn btn-outline">📅 Holidays</a>
+            <a href="{% url 'leave_management:my_leaves' %}" class="nexus-btn btn-outline">🌴 My Balances</a>
+            <a href="{% url 'leave_management:request_create' %}" class="nexus-btn btn-primary">+ Apply for Leave</a>
+        </div>
+    </div>
+
+    <div class="nexus-table-container">
+        <table class="nexus-table">
+            <thead>
+                <tr>
+                    <th>Emp ID</th>
+                    <th>Employee</th>
+                    <th>Leave Type</th>
+                    <th>Date Range</th>
+                    <th>Days</th>
+                    <th>Status</th>
+                    <th>Reason</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for req in requests %}
+                <tr>
+                    <td><code>{{ req.employee.employee_number }}</code></td>
+                    <td><strong>{{ req.employee.get_full_name }}</strong></td>
+                    <td>{{ req.leave_type.name }}</td>
+                    <td>{{ req.start_date|date:"M d" }} &rarr; {{ req.end_date|date:"M d, Y" }}</td>
+                    <td><strong>{{ req.total_days }} days</strong></td>
+                    <td>
+                        {% if req.status == 'approved' %}
+                        <span class="badge-status active">Approved</span>
+                        {% elif req.status == 'submitted' %}
+                        <span class="badge-status pending">Pending Review</span>
+                        {% elif req.status == 'rejected' %}
+                        <span class="badge-status void">Rejected</span>
+                        {% else %}
+                        <span class="badge-status draft">{{ req.get_status_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td style="color: var(--nexus-text-muted); max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ req.reason }}</td>
+                    <td>
+                        {% if req.status == 'submitted' %}
+                        <div style="display: flex; gap: 0.25rem;">
+                            <form method="post" action="{% url 'leave_management:request_approve' req.pk %}" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="nexus-btn btn-success btn-sm">Approve</button>
+                            </form>
+                            <form method="post" action="{% url 'leave_management:request_reject' req.pk %}" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="nexus-btn btn-danger btn-sm">Reject</button>
+                            </form>
+                        </div>
+                        {% else %}
+                        <span style="font-size: 0.75rem; color: var(--nexus-text-muted);">Decided by {{ req.approver.username|default:"System" }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" style="text-align: center; padding: 2rem; color: var(--nexus-text-muted);">No leave requests found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

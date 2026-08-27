@@ -1,0 +1,52 @@
+/* ==========================================================================
+   NEXUS ERP DESIGN SYSTEM - PRINT STYLESHEET
+   ========================================================================== */
+
+@media print {
+    /* Hide Navigation & Screen UI */
+    .nexus-sidebar,
+    .nexus-header,
+    .nexus-footer,
+    .banner-actions,
+    .menu-toggle-btn,
+    .messages-container,
+    .nexus-btn,
+    .header-action-item {
+        display: none !important;
+    }
+
+    body.nexus-body {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        font-size: 11pt;
+    }
+
+    .nexus-main-wrapper {
+        margin-left: 0 !important;
+        padding: 0 !important;
+    }
+
+    .nexus-main-content {
+        padding: 0 !important;
+    }
+
+    .nexus-card {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+    }
+
+    .nexus-table th {
+        background-color: #f1f5f9 !important;
+        color: #000000 !important;
+        border-bottom: 2px solid #000000 !important;
+    }
+
+    .nexus-table td {
+        border-bottom: 1px solid #e2e8f0 !important;
+    }
+
+    .page-break {
+        page-break-after: always;
+    }
+}

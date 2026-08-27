@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load erp_tags %}
+
+{% block title %}General Journal Entries{% endblock %}
+{% block page_title %}General Journal{% endblock %}
+
+{% block content %}
+<div class="journal-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">General Journal Entries (Double-Entry Ledger)</h2>
+            <p style="color: var(--nexus-text-muted); font-size: 0.85rem;">Enforces fundamental rule: Total Debits == Total Credits across all transaction vouchers.</p>
+        </div>
+        <div style="display: flex; gap: 0.75rem;">
+            <a href="{% url 'accounting:general_ledger' %}" class="nexus-btn btn-outline">📖 General Ledger</a>
+            <a href="{% url 'accounting:chart_of_accounts' %}" class="nexus-btn btn-outline">🏛️ Chart of Accounts</a>
+        </div>
+    </div>
+
+    <div class="nexus-table-container">
+        <table class="nexus-table">
+            <thead>
+                <tr>
+                    <th>Entry #</th>
+                    <th>Date</th>
+                    <th>Voucher Type</th>
+                    <th>Reference</th>
+                    <th>Total Debit</th>
+                    <th>Total Credit</th>
+                    <th>Balanced</th>
+                    <th>Posted By</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for jv in journal_entries %}
+                <tr>
+                    <td><code>{{ jv.entry_number }}</code></td>
+                    <td>{{ jv.entry_date|date:"M d, Y" }}</td>
+                    <td><span class="badge-status active">{{ jv.get_entry_type_display }}</span></td>
+                    <td><code>{{ jv.reference_document|default:"—" }}</code></td>
+                    <td><strong>{{ jv.total_debit|currency }}</strong></td>
+                    <td><strong>{{ jv.total_credit|currency }}</strong></td>
+                    <td>
+                        {% if jv.is_balanced %}
+                        <span class="badge-status active">✓ Balanced</span>
+                        {% else %}
+                        <span class="badge-status void">Out of Balance</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ jv.posted_by.username|default:"System" }}</td>
+                    <td>
+                        <a href="{% url 'accounting:journal_detail' jv.pk %}" class="nexus-btn btn-outline btn-sm">Inspect JV</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" style="text-align: center; padding: 2rem; color: var(--nexus-text-muted);">No journal entries posted.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

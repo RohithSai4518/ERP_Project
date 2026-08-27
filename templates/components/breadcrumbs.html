@@ -1,0 +1,17 @@
+<!-- Breadcrumb Component -->
+<nav class="breadcrumbs" aria-label="Page Navigation Breadcrumbs">
+  <ol class="breadcrumb-list">
+    <li class="breadcrumb-item">
+      <a href="/">Home</a>
+    </li>
+    {% for crumb in breadcrumbs %}
+      <li class="breadcrumb-item {% if forloop.last %}active{% endif %}">
+        {% if crumb.url and not forloop.last %}
+          <a href="{{ crumb.url }}">{{ crumb.title }}</a>
+        {% else %}
+          <span>{{ crumb.title }}</span>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+</nav>

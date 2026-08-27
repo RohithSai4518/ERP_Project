@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load erp_tags %}
+
+{% block title %}Inventory Stock Matrix{% endblock %}
+{% block page_title %}Inventory & Stock Matrix{% endblock %}
+
+{% block content %}
+<div class="inventory-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">Multi-Warehouse Stock Matrix</h2>
+            <p style="color: var(--nexus-text-muted); font-size: 0.85rem;">Stock on hand, allocated quantities, and reorder levels.</p>
+        </div>
+        <div style="display: flex; gap: 0.75rem;">
+            <a href="{% url 'inventory:warehouse_list' %}" class="nexus-btn btn-outline">🏬 Warehouses</a>
+            <a href="{% url 'inventory:transfer_list' %}" class="nexus-btn btn-outline">🚚 Stock Transfers</a>
+            <a href="{% url 'inventory:movement_list' %}" class="nexus-btn btn-outline">🔄 Movement Ledger</a>
+        </div>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="nexus-card" style="padding: 1rem; margin-bottom: 1.25rem;">
+        <form method="get" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Search SKU, product name, warehouse..." class="form-control" style="max-width: 320px;">
+            <select name="warehouse" class="form-select" style="max-width: 220px;">
+                <option value="">All Warehouses</option>
+                {% for wh in warehouses %}
+                <option value="{{ wh.id }}" {% if request.GET.warehouse == wh.id|stringformat:"s" %}selected{% endif %}>{{ wh.name }}</option>
+                {% endfor %}
+            </select>
+            <select name="low_stock" class="form-select" style="max-width: 180px;">
+                <option value="">All Stock Levels</option>
+                <option value="1" {% if request.GET.low_stock == '1' %}selected{% endif %}>⚠️ Low Stock Alert</option>
+            </select>
+            <button type="submit" class="nexus-btn btn-secondary">Filter</button>
+        </form>
+    </div>
+
+    <div class="nexus-table-container">
+        <table class="nexus-table">
+            <thead>
+                <tr>
+                    <th>SKU</th>
+                    <th>Product Name</th>
+                    <th>Warehouse</th>
+                    <th>Location / Zone</th>
+                    <th>Qty On Hand</th>
+                    <th>Reserved</th>
+                    <th>Available</th>
+                    <th>Reorder Pt</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for stock in stock_levels %}
+                <tr>
+                    <td><code>{{ stock.product.sku }}</code></td>
+                    <td><strong>{{ stock.product.name }}</strong></td>
+                    <td>{{ stock.warehouse.name }}</td>
+                    <td>{{ stock.location.name|default:"General Floor" }}</td>
+                    <td><strong>{{ stock.quantity_on_hand }}</strong> {{ stock.product.uom.symbol }}</td>
+                    <td>{{ stock.quantity_reserved }}</td>
+                    <td style="color: var(--nexus-success); font-weight: bold;">{{ stock.quantity_available }}</td>
+                    <td>{{ stock.reorder_point }}</td>
+                    <td>
+                        {% if stock.is_low_stock %}
+                        <span class="badge-status void">⚠️ Low Stock</span>
+                        {% else %}
+                        <span class="badge-status active">Optimal</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" style="text-align: center; padding: 2rem; color: var(--nexus-text-muted);">No inventory records found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

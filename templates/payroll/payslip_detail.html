@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% load erp_tags %}
+
+{% block title %}Payslip - {{ payslip.employee.get_full_name }} ({{ payslip.payroll_period.name }}){% endblock %}
+{% block page_title %}Confidential Payslip{% endblock %}
+
+{% block content %}
+<div class="payslip-container" style="max-width: 800px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <a href="{% url 'payroll:payroll_list' %}" class="nexus-btn btn-outline">&larr; Back to Payroll</a>
+        <button onclick="window.print();" class="nexus-btn btn-secondary">🖨️ Print Payslip</button>
+    </div>
+
+    <!-- Official Payslip Card -->
+    <div class="nexus-card" style="padding: 2rem;">
+        <!-- Header -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 2px solid var(--nexus-border);">
+            <div>
+                <h1 style="font-size: 1.5rem; font-weight: 800; color: var(--nexus-primary);">{{ erp_company.name }}</h1>
+                <p style="font-size: 0.85rem; color: var(--nexus-text-muted);">{{ erp_company.address }}, {{ erp_company.city }}</p>
+                <div style="margin-top: 0.5rem; font-size: 0.9rem; font-weight: 700;">SALARY PAYSLIP</div>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-weight: 700; font-size: 1.1rem;">{{ payslip.payroll_period.name }}</div>
+                <div style="font-size: 0.85rem; color: var(--nexus-text-muted);">Payment Date: {{ payslip.payment_date|date:"F d, Y" }}</div>
+                <div style="margin-top: 0.5rem;"><span class="badge-status active">PAID & DISBURSED</span></div>
+            </div>
+        </div>
+
+        <!-- Employee Info Grid -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem; font-size: 0.9rem;">
+            <div>
+                <div><strong>Employee Name:</strong> {{ payslip.employee.get_full_name }}</div>
+                <div><strong>Employee ID:</strong> <code>{{ payslip.employee.employee_number }}</code></div>
+                <div><strong>Department:</strong> {{ payslip.employee.department.name }}</div>
+            </div>
+            <div>
+                <div><strong>Job Title:</strong> {{ payslip.employee.job_position.title }}</div>
+                <div><strong>Payment Method:</strong> Direct Bank Deposit</div>
+                <div><strong>Worked Days:</strong> {{ payslip.working_days_count }} / {{ payslip.working_days_count }}</div>
+            </div>
+        </div>
+
+        <!-- Earnings & Deductions Tables -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+            <!-- Earnings -->
+            <div>
+                <table class="nexus-table">
+                    <thead>
+                        <tr>
+                            <th>Earnings</th>
+                            <th style="text-align: right;">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Basic Salary</td>
+                            <td style="text-align: right;">{{ payslip.basic_salary|currency }}</td>
+                        </tr>
+                        <tr>
+                            <td>House Rent / Living Allowance</td>
+                            <td style="text-align: right;">{{ payslip.allowances_total|currency }}</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr style="font-weight: bold; background: var(--nexus-bg-muted);">
+                            <td>Gross Earnings</td>
+                            <td style="text-align: right;">{{ payslip.gross_salary|currency }}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <!-- Deductions -->
+            <div>
+                <table class="nexus-table">
+                    <thead>
+                        <tr>
+                            <th>Deductions</th>
+                            <th style="text-align: right;">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Income Tax (PAYE)</td>
+                            <td style="text-align: right; color: var(--nexus-danger);">{{ payslip.income_tax|currency }}</td>
+                        </tr>
+                        <tr>
+                            <td>Statutory Deductions / Insurance</td>
+                            <td style="text-align: right; color: var(--nexus-danger);">{{ payslip.deductions_total|currency }}</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr style="font-weight: bold; background: var(--nexus-bg-muted);">
+                            <td>Total Deductions</td>
+                            <td style="text-align: right; color: var(--nexus-danger);">
+                                {{ payslip.income_tax|add:payslip.deductions_total|currency }}
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <!-- Net Pay Highlight -->
+        <div style="background: var(--nexus-primary-light); border: 2px solid var(--nexus-primary); border-radius: 8px; padding: 1.25rem; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <span style="font-size: 0.85rem; font-weight: 700; text-transform: uppercase; color: var(--nexus-primary);">Net Disbursed Take-Home Pay</span>
+            </div>
+            <div style="font-size: 1.75rem; font-weight: 800; color: var(--nexus-primary-dark);">
+                {{ payslip.net_salary|currency }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

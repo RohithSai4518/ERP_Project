@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% load erp_tags %}
+
+{% block title %}Trial Balance{% endblock %}
+{% block page_title %}Trial Balance Statement{% endblock %}
+
+{% block content %}
+<div class="tb-container" style="max-width: 900px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">Financial Trial Balance</h2>
+            <p style="color: var(--nexus-text-muted); font-size: 0.85rem;">As of <strong>{{ tb.as_of_date|date:"F d, Y" }}</strong> &bull; Total: <strong>{{ tb.total_debit|currency }}</strong></p>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+            <a href="{% url 'accounting:chart_of_accounts' %}" class="nexus-btn btn-outline">&larr; Chart of Accounts</a>
+            <button onclick="window.print();" class="nexus-btn btn-secondary">🖨️ Print Statement</button>
+        </div>
+    </div>
+
+    <!-- Trial Balance Paper -->
+    <div class="nexus-card" style="padding: 2rem;">
+        <div style="text-align: center; margin-bottom: 2rem; border-bottom: 2px solid var(--nexus-border); padding-bottom: 1.5rem;">
+            <h1 style="font-size: 1.5rem; font-weight: 800; color: var(--nexus-primary);">{{ erp_company.name }}</h1>
+            <h3 style="font-size: 1.1rem; font-weight: 700; text-transform: uppercase;">Trial Balance</h3>
+            <p style="font-size: 0.85rem; color: var(--nexus-text-muted);">As of {{ tb.as_of_date|date:"F d, Y" }}</p>
+        </div>
+
+        <table class="nexus-table" style="margin-bottom: 1.5rem;">
+            <thead>
+                <tr>
+                    <th>Account Code</th>
+                    <th>Account Title</th>
+                    <th>Classification</th>
+                    <th style="text-align: right;">Debit Balance ($)</th>
+                    <th style="text-align: right;">Credit Balance ($)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for line in tb.lines %}
+                <tr>
+                    <td><code>{{ line.code }}</code></td>
+                    <td><strong>{{ line.name }}</strong></td>
+                    <td>{{ line.type }}</td>
+                    <td style="text-align: right;">
+                        {% if line.debit > 0 %}{{ line.debit|currency }}{% else %}—{% endif %}
+                    </td>
+                    <td style="text-align: right;">
+                        {% if line.credit > 0 %}{{ line.credit|currency }}{% else %}—{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr style="font-size: 1.1rem; font-weight: 800; background: var(--nexus-bg-muted);">
+                    <td colspan="3" style="text-align: right;">Total Equality:</td>
+                    <td style="text-align: right; color: var(--nexus-primary);">{{ tb.total_debit|currency }}</td>
+                    <td style="text-align: right; color: var(--nexus-primary);">{{ tb.total_credit|currency }}</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <div style="text-align: center; padding: 0.75rem; border-radius: 6px; background: {% if tb.is_balanced %}var(--nexus-success-light){% else %}var(--nexus-danger-light){% endif %}; font-weight: bold; color: {% if tb.is_balanced %}var(--nexus-success-dark){% else %}var(--nexus-danger-dark){% endif %};">
+            {% if tb.is_balanced %}
+            ✓ Trial Balance is perfectly in balance (Total Debits == Total Credits).
+            {% else %}
+            ✕ Warning: Trial Balance is out of balance!
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

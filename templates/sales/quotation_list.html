@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load erp_tags %}
+
+{% block title %}Sales Quotations{% endblock %}
+{% block page_title %}Sales Quotations{% endblock %}
+
+{% block content %}
+<div class="quotations-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">Sales Price Quotations</h2>
+            <p style="color: var(--nexus-text-muted); font-size: 0.85rem;">Formal commercial quotations and estimates sent to prospects.</p>
+        </div>
+        <a href="{% url 'sales:quotation_create' %}" class="nexus-btn btn-primary">+ Create New Quotation</a>
+    </div>
+
+    <div class="nexus-table-container">
+        <table class="nexus-table">
+            <thead>
+                <tr>
+                    <th>Quote #</th>
+                    <th>Customer Name</th>
+                    <th>Date</th>
+                    <th>Valid Until</th>
+                    <th>Total Amount</th>
+                    <th>Sales Rep</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for q in quotations %}
+                <tr>
+                    <td><code>{{ q.quotation_number }}</code></td>
+                    <td><strong>{{ q.customer.name }}</strong></td>
+                    <td>{{ q.quotation_date|date:"M d, Y" }}</td>
+                    <td>{{ q.valid_until_date|date:"M d, Y" }}</td>
+                    <td style="color: var(--nexus-primary); font-weight: bold;">{{ q.total_amount|currency }}</td>
+                    <td>{{ q.sales_rep.username|default:"Admin" }}</td>
+                    <td>
+                        {% if q.status == 'converted' %}
+                        <span class="badge-status active">Converted to Order</span>
+                        {% elif q.status == 'accepted' %}
+                        <span class="badge-status active">Accepted</span>
+                        {% elif q.status == 'expired' or q.status == 'declined' %}
+                        <span class="badge-status void">{{ q.get_status_display }}</span>
+                        {% else %}
+                        <span class="badge-status draft">{{ q.get_status_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'sales:quotation_detail' q.pk %}" class="nexus-btn btn-outline btn-sm">Inspect Quote</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" style="text-align: center; padding: 2rem; color: var(--nexus-text-muted);">No sales quotations found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

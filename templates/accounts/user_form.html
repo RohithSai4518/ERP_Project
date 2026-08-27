@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if object %}Edit User{% else %}Create New User{% endif %}{% endblock %}
+{% block page_title %}User Management{% endblock %}
+
+{% block content %}
+<div class="user-form-container" style="max-width: 800px; margin: 0 auto;">
+    <div class="nexus-card">
+        <div class="card-header">
+            <h3 class="card-title">{% if object %}✏️ Edit User: {{ object.username }}{% else %}➕ Create New User Account{% endif %}</h3>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div>
+                        <label class="form-label">Username</label>
+                        {{ form.username }}
+                    </div>
+                    <div>
+                        <label class="form-label">Email Address</label>
+                        {{ form.email }}
+                    </div>
+                    <div>
+                        <label class="form-label">First Name</label>
+                        {{ form.first_name }}
+                    </div>
+                    <div>
+                        <label class="form-label">Last Name</label>
+                        {{ form.last_name }}
+                    </div>
+                    <div>
+                        <label class="form-label">User Role / Type</label>
+                        {{ form.user_type }}
+                    </div>
+                    <div>
+                        <label class="form-label">Active Account</label>
+                        <div style="margin-top: 0.5rem;">
+                            {{ form.is_active }} Active & Allowed to Sign In
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+                    <a href="{% url 'accounts:user_list' %}" class="nexus-btn btn-outline">Cancel</a>
+                    <button type="submit" class="nexus-btn btn-primary">Save User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

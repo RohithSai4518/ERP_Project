@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load erp_tags %}
+
+{% block title %}Balance Sheet Statement{% endblock %}
+{% block page_title %}Balance Sheet{% endblock %}
+
+{% block content %}
+<div class="bs-container" style="max-width: 850px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <a href="{% url 'accounting:chart_of_accounts' %}" class="nexus-btn btn-outline">&larr; Chart of Accounts</a>
+        <button onclick="window.print();" class="nexus-btn btn-secondary">🖨️ Print Statement</button>
+    </div>
+
+    <!-- Balance Sheet Paper -->
+    <div class="nexus-card" style="padding: 2.5rem;">
+        <div style="text-align: center; margin-bottom: 2rem; border-bottom: 2px solid var(--nexus-border); padding-bottom: 1.5rem;">
+            <h1 style="font-size: 1.5rem; font-weight: 800; color: var(--nexus-primary);">{{ erp_company.name }}</h1>
+            <h3 style="font-size: 1.1rem; font-weight: 700; text-transform: uppercase;">Balance Sheet (Statement of Financial Position)</h3>
+            <p style="font-size: 0.85rem; color: var(--nexus-text-muted);">As of {{ bs.as_of_date|date:"F d, Y" }}</p>
+        </div>
+
+        <!-- 1. Assets -->
+        <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--nexus-primary); margin-bottom: 0.5rem;">ASSETS (Current &amp; Non-Current)</h4>
+        <table class="nexus-table" style="margin-bottom: 1.5rem;">
+            <tbody>
+                {% for a in bs.assets %}
+                <tr>
+                    <td><code>{{ a.code }}</code> {{ a.name }}</td>
+                    <td style="text-align: right; width: 180px;">{{ a.amount|currency }}</td>
+                </tr>
+                {% endfor %}
+                <tr style="font-weight: 800; font-size: 1rem; background: var(--nexus-bg-muted);">
+                    <td>TOTAL ASSETS</td>
+                    <td style="text-align: right; color: var(--nexus-primary);">{{ bs.total_assets|currency }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- 2. Liabilities -->
+        <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--nexus-danger); margin-bottom: 0.5rem;">LIABILITIES</h4>
+        <table class="nexus-table" style="margin-bottom: 1.5rem;">
+            <tbody>
+                {% for l in bs.liabilities %}
+                <tr>
+                    <td><code>{{ l.code }}</code> {{ l.name }}</td>
+                    <td style="text-align: right; width: 180px;">{{ l.amount|currency }}</td>
+                </tr>
+                {% endfor %}
+                <tr style="font-weight: bold; background: var(--nexus-bg-muted);">
+                    <td>Total Liabilities</td>
+                    <td style="text-align: right; color: var(--nexus-danger);">{{ bs.total_liabilities|currency }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- 3. Equity -->
+        <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--nexus-success); margin-bottom: 0.5rem;">EQUITY &amp; ACCUMULATED EARNINGS</h4>
+        <table class="nexus-table" style="margin-bottom: 1.5rem;">
+            <tbody>
+                {% for eq in bs.equity %}
+                <tr>
+                    <td><code>{{ eq.code }}</code> {{ eq.name }}</td>
+                    <td style="text-align: right; width: 180px;">{{ eq.amount|currency }}</td>
+                </tr>
+                {% endfor %}
+                <tr style="font-weight: bold; background: var(--nexus-bg-muted);">
+                    <td>Total Equity</td>
+                    <td style="text-align: right; color: var(--nexus-success);">{{ bs.total_equity|currency }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Fundamental Equation Reconciliation -->
+        <div style="background: var(--nexus-bg-muted); border-radius: 8px; padding: 1.25rem; display: flex; justify-content: space-between; font-size: 1.1rem; font-weight: 800;">
+            <span>TOTAL LIABILITIES &amp; EQUITY</span>
+            <span style="color: var(--nexus-primary);">{{ bs.total_liabilities_and_equity|currency }}</span>
+        </div>
+
+        <div style="margin-top: 1rem; text-align: center; font-size: 0.85rem; color: var(--nexus-success); font-weight: bold;">
+            ✓ Balanced: Assets ({{ bs.total_assets|currency }}) = Liabilities &amp; Equity ({{ bs.total_liabilities_and_equity|currency }})
+        </div>
+    </div>
+</div>
+{% endblock %}

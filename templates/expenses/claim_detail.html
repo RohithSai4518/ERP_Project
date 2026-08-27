@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% load erp_tags %}
+
+{% block title %}Claim {{ claim.claim_code }}{% endblock %}
+{% block page_title %}Expense Claim Detail{% endblock %}
+
+{% block content %}
+<div class="claim-detail-container" style="max-width: 900px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <a href="{% url 'expenses:claim_list' %}" class="nexus-btn btn-outline">&larr; Back to Claims</a>
+        <div style="display: flex; gap: 0.5rem;">
+            {% if claim.status == 'draft' %}
+            <button class="nexus-btn btn-primary" onclick="document.getElementById('itemModal').style.display='block';">+ Add Receipt Item</button>
+            <form method="post" action="{% url 'expenses:claim_submit' claim.pk %}" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="nexus-btn btn-success">📤 Submit for Review</button>
+            </form>
+            {% elif claim.status == 'submitted' %}
+            <form method="post" action="{% url 'expenses:claim_approve' claim.pk %}" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="nexus-btn btn-success">✓ Approve Claim</button>
+            </form>
+            {% elif claim.status == 'approved' %}
+            <form method="post" action="{% url 'expenses:claim_reimburse' claim.pk %}" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="nexus-btn btn-primary">💵 Disburse Reimbursement</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Claim Summary Card -->
+    <div class="nexus-card" style="padding: 1.5rem; margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+                <h2 style="font-size: 1.4rem; font-weight: 700;">{{ claim.title }}</h2>
+                <p style="color: var(--nexus-text-muted); font-size: 0.9rem;">
+                    Code: <code>{{ claim.claim_code }}</code> &bull; Employee: <strong>{{ claim.employee.get_full_name }}</strong> &bull; Date: {{ claim.claim_date|date:"M d, Y" }}
+                </p>
+                <div style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--nexus-text-muted);">
+                    Status: <span class="badge-status active">{{ claim.get_status_display }}</span>
+                    {% if claim.reimbursement_reference %}
+                    &bull; Payment Ref: <code>{{ claim.reimbursement_reference }}</code>
+                    {% endif %}
+                </div>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--nexus-text-muted);">Total Claim Amount</div>
+                <div style="font-size: 1.75rem; font-weight: 800; color: var(--nexus-primary);">{{ claim.total_amount|currency }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Itemized Receipts Table -->
+    <div class="nexus-card">
+        <div class="card-header">
+            <h3 class="card-title">🧾 Itemized Expense Lines</h3>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            <table class="nexus-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Category</th>
+                        <th>Merchant</th>
+                        <th>Description</th>
+                        <th style="text-align: right;">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td>{{ item.expense_date|date:"M d, Y" }}</td>
+                        <td><strong>{{ item.category.name }}</strong></td>
+                        <td>{{ item.merchant_name }}</td>
+                        <td>{{ item.description|default:"—" }}</td>
+                        <td style="text-align: right; font-weight: bold;">{{ item.amount|currency }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 1.5rem; color: var(--nexus-text-muted);">No receipt items added yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr style="font-weight: 800; font-size: 1rem; background: var(--nexus-bg-muted);">
+                        <td colspan="4" style="text-align: right;">Total:</td>
+                        <td style="text-align: right; color: var(--nexus-primary);">{{ claim.total_amount|currency }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <!-- Add Item Modal -->
+    <div id="itemModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: var(--nexus-bg-surface); max-width: 500px; margin: 5rem auto; border-radius: 12px; padding: 2rem; box-shadow: var(--nexus-shadow-xl);">
+            <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem;">🧾 Add Itemized Receipt</h3>
+            <form method="post" action="{% url 'expenses:add_item' claim.pk %}">
+                {% csrf_token %}
+                <div style="margin-bottom: 1rem;">
+                    <label class="form-label">Category *</label>
+                    {{ item_form.category }}
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                    <div>
+                        <label class="form-label">Merchant Name *</label>
+                        {{ item_form.merchant_name }}
+                    </div>
+                    <div>
+                        <label class="form-label">Amount ($) *</label>
+                        {{ item_form.amount }}
+                    </div>
+                </div>
+                <div style="margin-bottom: 1.5rem;">
+                    <label class="form-label">Description / Business Purpose</label>
+                    {{ item_form.description }}
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+                    <button type="button" class="nexus-btn btn-outline" onclick="document.getElementById('itemModal').style.display='none';">Cancel</button>
+                    <button type="submit" class="nexus-btn btn-primary">Add Line Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

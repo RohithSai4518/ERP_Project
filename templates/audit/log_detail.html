@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Audit Log #{{ log.id }}{% endblock %}
+{% block page_title %}Audit Log Change Diff{% endblock %}
+
+{% block content %}
+<div class="audit-detail-container" style="max-width: 800px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <a href="{% url 'audit:audit_list' %}" class="nexus-btn btn-outline">&larr; Back to Audit Logs</a>
+    </div>
+
+    <div class="nexus-card">
+        <div class="card-header">
+            <h3 class="card-title">📜 Audit Record: {{ log.action|upper }} on {{ log.model_name }}</h3>
+        </div>
+        <div class="card-body">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; font-size: 0.9rem;">
+                <div>
+                    <div><strong>Timestamp:</strong> {{ log.created_at|date:"F d, Y H:i:s T" }}</div>
+                    <div><strong>Actor:</strong> {{ log.actor.username|default:"System Automated Task" }}</div>
+                    <div><strong>IP Address:</strong> <code>{{ log.ip_address|default:"127.0.0.1" }}</code></div>
+                </div>
+                <div>
+                    <div><strong>Target Model:</strong> <code>{{ log.model_name }}</code></div>
+                    <div><strong>Object ID:</strong> <code>{{ log.object_id }}</code></div>
+                    <div><strong>Object Repr:</strong> {{ log.object_repr }}</div>
+                </div>
+            </div>
+
+            <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 0.75rem;">Mutated Fields &amp; Values (JSON Diff)</h4>
+            <div style="background: var(--nexus-bg-muted); padding: 1.25rem; border-radius: 8px; font-family: var(--nexus-font-mono); font-size: 0.85rem; overflow-x: auto;">
+                <pre>{{ log.changes }}</pre>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

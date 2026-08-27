@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% load erp_tags %}
+
+{% block title %}Order {{ so.so_number }}{% endblock %}
+{% block page_title %}Sales Order Detail{% endblock %}
+
+{% block content %}
+<div class="so-detail-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <a href="{% url 'sales:so_list' %}" class="nexus-btn btn-outline">&larr; Back to Sales Orders</a>
+        <div style="display: flex; gap: 0.5rem;">
+            {% if so.status != 'delivered' and so.status != 'invoiced' %}
+            <form method="post" action="{% url 'sales:so_fulfill' so.pk %}" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="nexus-btn btn-success">📦 Dispatch & Fulfill Order</button>
+            </form>
+            {% endif %}
+            {% if so.status != 'invoiced' %}
+            <form method="post" action="{% url 'sales:so_create_invoice' so.pk %}" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="nexus-btn btn-primary">💳 Generate Customer Invoice</button>
+            </form>
+            {% endif %}
+            <button onclick="window.print();" class="nexus-btn btn-secondary">🖨️ Print Order</button>
+        </div>
+    </div>
+
+    <!-- SO Overview Card -->
+    <div class="nexus-card" style="padding: 1.5rem; margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <h2 style="font-size: 1.5rem; font-weight: 700;">{{ so.so_number }}</h2>
+                    <span class="badge-status active">{{ so.get_status_display }}</span>
+                </div>
+                <p style="color: var(--nexus-text-muted); font-size: 0.9rem;">
+                    Customer: <strong>{{ so.customer.name }}</strong> &bull; Ship From: <strong>{{ so.warehouse.name }}</strong> &bull; Order Date: {{ so.order_date|date:"M d, Y" }}
+                </p>
+                <div style="margin-top: 0.5rem; font-size: 0.85rem;">
+                    🚚 Carrier: {{ so.shipping_carrier }} &bull; Address: {{ so.shipping_address|default:"Standard Billing Address" }}
+                </div>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--nexus-text-muted);">Total Order Value</div>
+                <div style="font-size: 1.75rem; font-weight: 800; color: var(--nexus-primary);">{{ so.total_amount|currency }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ordered Items Table -->
+    <div class="nexus-card">
+        <div class="card-header">
+            <h3 class="card-title">📦 Order Line Items & Fulfillment Progress</h3>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            <table class="nexus-table">
+                <thead>
+                    <tr>
+                        <th>Product SKU</th>
+                        <th>Product Name</th>
+                        <th>Ordered Qty</th>
+                        <th>Delivered Qty</th>
+                        <th>Invoiced Qty</th>
+                        <th>Unit Price</th>
+                        <th style="text-align: right;">Total Price</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td><code>{{ item.product.sku }}</code></td>
+                        <td><strong>{{ item.product.name }}</strong></td>
+                        <td><strong>{{ item.ordered_quantity }}</strong></td>
+                        <td style="color: var(--nexus-success); font-weight: bold;">{{ item.delivered_quantity }}</td>
+                        <td>{{ item.invoiced_quantity }}</td>
+                        <td>{{ item.unit_price|currency }}</td>
+                        <td style="text-align: right; font-weight: bold;">{{ item.total_price|currency }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Invoices Linked to this Order -->
+    {% if invoices %}
+    <div class="nexus-card">
+        <div class="card-header">
+            <h3 class="card-title">💳 Billed Invoices</h3>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            <table class="nexus-table">
+                <thead>
+                    <tr>
+                        <th>Invoice #</th>
+                        <th>Invoice Date</th>
+                        <th>Due Date</th>
+                        <th>Total Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for inv in invoices %}
+                    <tr>
+                        <td><a href="{% url 'sales:invoice_detail' inv.pk %}"><code>{{ inv.invoice_number }}</code></a></td>
+                        <td>{{ inv.invoice_date|date:"M d, Y" }}</td>
+                        <td>{{ inv.due_date|date:"M d, Y" }}</td>
+                        <td><strong>{{ inv.total_amount|currency }}</strong></td>
+                        <td><span class="badge-status active">{{ inv.get_status_display }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

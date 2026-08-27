@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Stock Transfers{% endblock %}
+{% block page_title %}Inter-Warehouse Transfers{% endblock %}
+
+{% block content %}
+<div class="transfers-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">Inter-Warehouse Stock Transfers</h2>
+            <p style="color: var(--nexus-text-muted); font-size: 0.85rem;">Move stock between distribution centers and local depots.</p>
+        </div>
+        <a href="{% url 'inventory:transfer_create' %}" class="nexus-btn btn-primary">+ Create Transfer Order</a>
+    </div>
+
+    <div class="nexus-table-container">
+        <table class="nexus-table">
+            <thead>
+                <tr>
+                    <th>Transfer Code</th>
+                    <th>Source Hub</th>
+                    <th>Destination Hub</th>
+                    <th>Requested By</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in transfers %}
+                <tr>
+                    <td><code>{{ t.transfer_code }}</code></td>
+                    <td><strong>{{ t.source_warehouse.name }}</strong> ({{ t.source_warehouse.code }})</td>
+                    <td><strong>{{ t.destination_warehouse.name }}</strong> ({{ t.destination_warehouse.code }})</td>
+                    <td>{{ t.requested_by.get_full_name|default:t.requested_by.username }}</td>
+                    <td>{{ t.created_at|date:"M d, Y" }}</td>
+                    <td>
+                        {% if t.status == 'completed' %}
+                        <span class="badge-status active">Completed</span>
+                        {% elif t.status == 'in_transit' %}
+                        <span class="badge-status pending">In Transit</span>
+                        {% else %}
+                        <span class="badge-status draft">{{ t.get_status_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'inventory:transfer_detail' t.pk %}" class="nexus-btn btn-outline btn-sm">View Transfer</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 2rem; color: var(--nexus-text-muted);">No stock transfers recorded.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

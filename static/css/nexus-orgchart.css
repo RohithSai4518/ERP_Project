@@ -1,0 +1,106 @@
+/* ==========================================================================
+   NEXUS ERP DESIGN SYSTEM - ORGANIZATIONAL CHART
+   ========================================================================== */
+
+.org-chart-tree {
+    display: flex;
+    justify-content: center;
+    padding: 2rem;
+    overflow-x: auto;
+}
+
+.org-chart-tree ul {
+    padding-top: 20px;
+    position: relative;
+    transition: all 0.5s;
+    display: flex;
+    justify-content: center;
+    list-style-type: none;
+}
+
+.org-chart-tree li {
+    float: left;
+    text-align: center;
+    list-style-type: none;
+    position: relative;
+    padding: 20px 10px 0 10px;
+    transition: all 0.5s;
+}
+
+/* Connectors */
+.org-chart-tree li::before, .org-chart-tree li::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 50%;
+    border-top: 2px solid var(--nexus-border-dark);
+    width: 50%;
+    height: 20px;
+}
+
+.org-chart-tree li::after {
+    right: auto;
+    left: 50%;
+    border-left: 2px solid var(--nexus-border-dark);
+}
+
+.org-chart-tree li:only-child::after, .org-chart-tree li:only-child::before {
+    display: none;
+}
+
+.org-chart-tree li:only-child {
+    padding-top: 0;
+}
+
+.org-chart-tree li:first-child::before, .org-chart-tree li:last-child::after {
+    border: 0 none;
+}
+
+.org-chart-tree li:last-child::before {
+    border-right: 2px solid var(--nexus-border-dark);
+    border-radius: 0 5px 0 0;
+}
+
+.org-chart-tree li:first-child::after {
+    border-radius: 5px 0 0 0;
+}
+
+.org-chart-tree ul ul::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    border-left: 2px solid var(--nexus-border-dark);
+    width: 0;
+    height: 20px;
+}
+
+.org-node-card {
+    border: 1px solid var(--nexus-border);
+    padding: 1rem;
+    text-decoration: none;
+    color: var(--nexus-text-main);
+    background-color: var(--nexus-bg-surface);
+    font-size: 0.85rem;
+    display: inline-block;
+    border-radius: var(--nexus-radius-lg);
+    box-shadow: var(--nexus-shadow-sm);
+    min-width: 180px;
+    transition: all var(--nexus-transition-fast);
+}
+
+.org-node-card:hover {
+    border-color: var(--nexus-primary);
+    box-shadow: var(--nexus-shadow-md);
+    transform: translateY(-2px);
+}
+
+.org-node-title {
+    font-weight: 700;
+    color: var(--nexus-primary);
+}
+
+.org-node-sub {
+    font-size: 0.75rem;
+    color: var(--nexus-text-muted);
+}

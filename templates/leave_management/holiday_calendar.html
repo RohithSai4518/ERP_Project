@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Official Holiday Calendar{% endblock %}
+{% block page_title %}Holiday Calendar{% endblock %}
+
+{% block content %}
+<div class="holidays-container" style="max-width: 800px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">Company Paid Holidays Calendar</h2>
+            <p style="color: var(--nexus-text-muted); font-size: 0.85rem;">Official non-working days for 2026.</p>
+        </div>
+        <a href="{% url 'leave_management:leave_list' %}" class="nexus-btn btn-outline">&larr; Leave Requests</a>
+    </div>
+
+    <div class="nexus-table-container">
+        <table class="nexus-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Holiday Name</th>
+                    <th>Day of Week</th>
+                    <th>Mandatory</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for h in holidays %}
+                <tr>
+                    <td><code>{{ h.date|date:"Y-m-d" }}</code></td>
+                    <td><strong>{{ h.name }}</strong></td>
+                    <td>{{ h.date|date:"l" }}</td>
+                    <td><span class="badge-status active">Paid Company Holiday</span></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" style="text-align: center; padding: 2rem; color: var(--nexus-text-muted);">No holidays configured.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

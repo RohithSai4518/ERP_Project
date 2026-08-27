@@ -1,0 +1,432 @@
+/* ==========================================================================
+   NEXUS ERP DESIGN SYSTEM - UI COMPONENTS & ATOMS
+   ========================================================================== */
+
+/* Buttons */
+.nexus-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.55rem 1rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border-radius: var(--nexus-radius-md);
+    transition: all var(--nexus-transition-fast);
+    border: 1px solid transparent;
+}
+
+.btn-primary {
+    background-color: var(--nexus-primary);
+    color: #ffffff;
+}
+
+.btn-primary:hover {
+    background-color: var(--nexus-primary-hover);
+    color: #ffffff;
+}
+
+.btn-secondary {
+    background-color: var(--nexus-secondary);
+    color: #ffffff;
+}
+
+.btn-secondary:hover {
+    background-color: var(--nexus-secondary-hover);
+    color: #ffffff;
+}
+
+.btn-success {
+    background-color: var(--nexus-success);
+    color: #ffffff;
+}
+
+.btn-success:hover {
+    background-color: var(--nexus-success-dark);
+    color: #ffffff;
+}
+
+.btn-danger {
+    background-color: var(--nexus-danger);
+    color: #ffffff;
+}
+
+.btn-danger:hover {
+    background-color: var(--nexus-danger-dark);
+    color: #ffffff;
+}
+
+.btn-outline {
+    background-color: transparent;
+    border-color: var(--nexus-border-dark);
+    color: var(--nexus-text-main);
+}
+
+.btn-outline:hover {
+    background-color: var(--nexus-bg-muted);
+}
+
+.btn-sm {
+    padding: 0.35rem 0.65rem;
+    font-size: 0.75rem;
+}
+
+/* Cards */
+.nexus-card {
+    background-color: var(--nexus-bg-surface);
+    border: 1px solid var(--nexus-border);
+    border-radius: var(--nexus-radius-lg);
+    box-shadow: var(--nexus-shadow-sm);
+    margin-bottom: 1.5rem;
+}
+
+.card-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--nexus-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.card-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--nexus-text-main);
+}
+
+.card-body {
+    padding: 1.5rem;
+}
+
+/* KPI Stat Cards */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.kpi-card {
+    background-color: var(--nexus-bg-surface);
+    border: 1px solid var(--nexus-border);
+    border-radius: var(--nexus-radius-lg);
+    padding: 1.25rem;
+    box-shadow: var(--nexus-shadow-sm);
+    display: flex;
+    flex-direction: column;
+}
+
+.kpi-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+
+.kpi-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--nexus-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.kpi-icon {
+    font-size: 1.25rem;
+}
+
+.kpi-value {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--nexus-text-main);
+    margin-bottom: 0.5rem;
+}
+
+.kpi-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.75rem;
+}
+
+.kpi-subtext {
+    color: var(--nexus-text-subtle);
+}
+
+.text-trend-positive {
+    color: var(--nexus-success);
+    font-weight: 600;
+}
+
+.kpi-card-sm {
+    background-color: var(--nexus-bg-surface);
+    border: 1px solid var(--nexus-border);
+    border-radius: var(--nexus-radius-md);
+    padding: 0.85rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.kpi-sm-icon {
+    font-size: 1.5rem;
+}
+
+.kpi-sm-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.kpi-sm-label {
+    font-size: 0.7rem;
+    color: var(--nexus-text-muted);
+    text-transform: uppercase;
+    font-weight: 600;
+}
+
+.kpi-sm-val {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--nexus-text-main);
+}
+
+/* Dashboard Banner */
+.dashboard-header-banner {
+    background: linear-gradient(135deg, var(--nexus-primary), #1e3a8a);
+    color: #ffffff;
+    padding: 1.75rem 2rem;
+    border-radius: var(--nexus-radius-xl);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 14px rgba(30, 64, 175, 0.25);
+}
+
+.dashboard-header-banner h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+}
+
+.dashboard-header-banner p {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+.banner-actions {
+    display: flex;
+    gap: 0.75rem;
+}
+
+/* Charts Grid */
+.dashboard-charts-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+@media (max-width: 1024px) {
+    .dashboard-charts-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.chart-canvas-container {
+    width: 100%;
+    min-height: 280px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Quick Access Module Matrix */
+.quick-access-matrix {
+    margin-top: 2rem;
+}
+
+.matrix-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+.matrix-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1rem;
+}
+
+.matrix-card {
+    background-color: var(--nexus-bg-surface);
+    border: 1px solid var(--nexus-border);
+    border-radius: var(--nexus-radius-lg);
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    box-shadow: var(--nexus-shadow-xs);
+    transition: transform var(--nexus-transition-fast), box-shadow var(--nexus-transition-fast), border-color var(--nexus-transition-fast);
+}
+
+.matrix-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--nexus-shadow-md);
+    border-color: var(--nexus-primary);
+}
+
+.matrix-icon {
+    font-size: 1.5rem;
+    margin-bottom: 0.25rem;
+}
+
+.matrix-name {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--nexus-text-main);
+}
+
+.matrix-desc {
+    font-size: 0.75rem;
+    color: var(--nexus-text-muted);
+}
+
+/* Data Tables */
+.nexus-table-container {
+    overflow-x: auto;
+    background-color: var(--nexus-bg-surface);
+    border: 1px solid var(--nexus-border);
+    border-radius: var(--nexus-radius-lg);
+    box-shadow: var(--nexus-shadow-sm);
+}
+
+.nexus-table {
+    width: 100%;
+    font-size: 0.85rem;
+}
+
+.nexus-table th {
+    background-color: var(--nexus-bg-muted);
+    color: var(--nexus-text-muted);
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    letter-spacing: 0.5px;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--nexus-border);
+    text-align: left;
+}
+
+.nexus-table td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--nexus-border-light);
+    color: var(--nexus-text-main);
+    vertical-align: middle;
+}
+
+.nexus-table tbody tr:hover {
+    background-color: var(--nexus-bg-hover);
+}
+
+/* Badges */
+.badge-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--nexus-radius-full);
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.badge-status.active, .badge-status.paid, .badge-status.approved, .badge-status.completed, .badge-status.received {
+    background-color: var(--nexus-success-light);
+    color: var(--nexus-success-dark);
+}
+
+.badge-status.pending, .badge-status.draft, .badge-status.submitted, .badge-status.in_progress, .badge-status.partially_paid {
+    background-color: var(--nexus-warning-light);
+    color: var(--nexus-warning-dark);
+}
+
+.badge-status.cancelled, .badge-status.rejected, .badge-status.void, .badge-status.overdue {
+    background-color: var(--nexus-danger-light);
+    color: var(--nexus-danger-dark);
+}
+
+/* Alerts */
+.messages-container {
+    margin-bottom: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.nexus-alert {
+    padding: 0.75rem 1rem;
+    border-radius: var(--nexus-radius-md);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.85rem;
+    border: 1px solid transparent;
+}
+
+.alert-success {
+    background-color: var(--nexus-success-light);
+    color: var(--nexus-success-dark);
+    border-color: #86efac;
+}
+
+.alert-danger, .alert-error {
+    background-color: var(--nexus-danger-light);
+    color: var(--nexus-danger-dark);
+    border-color: #fca5a5;
+}
+
+.alert-warning {
+    background-color: var(--nexus-warning-light);
+    color: var(--nexus-warning-dark);
+    border-color: #fcd34d;
+}
+
+.alert-info {
+    background-color: var(--nexus-info-light);
+    color: var(--nexus-primary-dark);
+    border-color: #93c5fd;
+}
+
+.alert-close {
+    margin-left: auto;
+    font-size: 1.1rem;
+    color: inherit;
+    opacity: 0.7;
+}
+
+/* Forms */
+.form-control, .form-select {
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    font-size: 0.85rem;
+    border: 1px solid var(--nexus-border);
+    border-radius: var(--nexus-radius-md);
+    background-color: var(--nexus-bg-surface);
+    color: var(--nexus-text-main);
+    transition: border-color var(--nexus-transition-fast);
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--nexus-border-focus);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--nexus-text-main);
+}

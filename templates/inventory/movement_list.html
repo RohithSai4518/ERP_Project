@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% load erp_tags %}
+
+{% block title %}Stock Movement Ledger{% endblock %}
+{% block page_title %}Stock Movement Ledger{% endblock %}
+
+{% block content %}
+<div class="movements-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">Inventory Transaction Audit Ledger</h2>
+            <p style="color: var(--nexus-text-muted); font-size: 0.85rem;">Immutable journal of all stock receipts, issues, transfers, and variance adjustments.</p>
+        </div>
+        <a href="{% url 'inventory:stock_list' %}" class="nexus-btn btn-outline">&larr; Stock Matrix</a>
+    </div>
+
+    <!-- Search & Type Filter -->
+    <div class="nexus-card" style="padding: 1rem; margin-bottom: 1.25rem;">
+        <form method="get" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Search movement code, SKU, ref doc..." class="form-control" style="max-width: 320px;">
+            <select name="type" class="form-select" style="max-width: 200px;">
+                <option value="">All Movement Types</option>
+                {% for code, label in movement_types %}
+                <option value="{{ code }}" {% if request.GET.type == code %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="nexus-btn btn-secondary">Filter</button>
+        </form>
+    </div>
+
+    <div class="nexus-table-container">
+        <table class="nexus-table">
+            <thead>
+                <tr>
+                    <th>Movement ID</th>
+                    <th>Date & Time</th>
+                    <th>Type</th>
+                    <th>Product</th>
+                    <th>Qty</th>
+                    <th>Unit Cost</th>
+                    <th>Total Cost</th>
+                    <th>Source / Destination</th>
+                    <th>Reference</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for mov in movements %}
+                <tr>
+                    <td><code>{{ mov.movement_code }}</code></td>
+                    <td>{{ mov.created_at|date:"M d, Y H:i" }}</td>
+                    <td>
+                        {% if mov.movement_type == 'receipt' %}
+                        <span class="badge-status active">Receipt (IN)</span>
+                        {% elif mov.movement_type == 'issue' %}
+                        <span class="badge-status void">Issue (OUT)</span>
+                        {% elif mov.movement_type == 'transfer' %}
+                        <span class="badge-status pending">Transfer</span>
+                        {% else %}
+                        <span class="badge-status draft">{{ mov.get_movement_type_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <strong>{{ mov.product.sku }}</strong>
+                        <div style="font-size: 0.75rem; color: var(--nexus-text-muted);">{{ mov.product.name }}</div>
+                    </td>
+                    <td><strong>{{ mov.quantity }}</strong></td>
+                    <td>{{ mov.unit_cost|currency }}</td>
+                    <td><strong>{{ mov.total_cost|currency }}</strong></td>
+                    <td>
+                        {% if mov.source_warehouse %}
+                        {{ mov.source_warehouse.code }} &rarr;
+                        {% endif %}
+                        {% if mov.destination_warehouse %}
+                        {{ mov.destination_warehouse.code }}
+                        {% endif %}
+                    </td>
+                    <td><code>{{ mov.reference_document|default:"—" }}</code></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" style="text-align: center; padding: 2rem; color: var(--nexus-text-muted);">No stock movements logged.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

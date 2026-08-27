@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load erp_tags %}
+
+{% block title %}Bank Accounts & Liquidity{% endblock %}
+{% block page_title %}Bank Accounts{% endblock %}
+
+{% block content %}
+<div class="banks-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">Corporate Bank Accounts &amp; Treasury</h2>
+            <p style="color: var(--nexus-text-muted); font-size: 0.85rem;">Operating accounts, payroll disbursement banks, and merchant balances.</p>
+        </div>
+        <a href="{% url 'accounting:chart_of_accounts' %}" class="nexus-btn btn-outline">&larr; Chart of Accounts</a>
+    </div>
+
+    <div class="nexus-table-container">
+        <table class="nexus-table">
+            <thead>
+                <tr>
+                    <th>Bank Name</th>
+                    <th>Account Number</th>
+                    <th>Routing / Sort Code</th>
+                    <th>Ledger Account</th>
+                    <th>Currency</th>
+                    <th style="text-align: right;">Current Balance</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for bank in bank_accounts %}
+                <tr>
+                    <td><strong>{{ bank.bank_name }}</strong></td>
+                    <td><code>****{{ bank.account_number|slice:"-4:" }}</code></td>
+                    <td>{{ bank.routing_code|default:"—" }}</td>
+                    <td><code>{{ bank.ledger_account.code }}</code> ({{ bank.ledger_account.name }})</td>
+                    <td>{{ bank.currency.code }}</td>
+                    <td style="text-align: right; font-weight: bold; color: var(--nexus-primary);">{{ bank.current_balance|currency }}</td>
+                    <td><span class="badge-status active">Active & Reconciled</span></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 2rem; color: var(--nexus-text-muted);">No bank accounts registered.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

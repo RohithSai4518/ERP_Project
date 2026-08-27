@@ -1,0 +1,16 @@
+<!-- KPI Metric Widget Card Component -->
+<div class="kpi-card {{ card_variant|default:'' }}">
+  <div class="kpi-icon-wrapper">
+    <span class="kpi-icon">{{ icon|default:'📊' }}</span>
+  </div>
+  <div class="kpi-details">
+    <div class="kpi-label">{{ label }}</div>
+    <div class="kpi-value">{{ value }}</div>
+    {% if delta %}
+      <div class="kpi-delta {% if is_positive %}positive{% else %}negative{% endif %}">
+        <span>{% if is_positive %}↑{% else %}↓{% endif %} {{ delta }}</span>
+        <small class="kpi-subtext">{{ subtext|default:'vs prior period' }}</small>
+      </div>
+    {% endif %}
+  </div>
+</div>

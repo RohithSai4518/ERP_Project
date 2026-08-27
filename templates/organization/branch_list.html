@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Company Branches{% endblock %}
+{% block page_title %}Branch Offices{% endblock %}
+
+{% block content %}
+<div class="branches-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">Company Branches & Operating Units</h2>
+            <p style="color: var(--nexus-text-muted); font-size: 0.85rem;">Regional offices, headquarters, and facilities.</p>
+        </div>
+        <a href="{% url 'organization:company_list' %}" class="nexus-btn btn-outline">&larr; Organization</a>
+    </div>
+
+    <div class="nexus-table-container">
+        <table class="nexus-table">
+            <thead>
+                <tr>
+                    <th>Branch Code</th>
+                    <th>Branch Name</th>
+                    <th>City / State</th>
+                    <th>Country</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in branches %}
+                <tr>
+                    <td><code>{{ b.code }}</code></td>
+                    <td><strong>{{ b.name }}</strong></td>
+                    <td>{{ b.city }}, {{ b.state }}</td>
+                    <td>{{ b.country }}</td>
+                    <td>
+                        {% if b.is_headquarters %}
+                        <span class="badge-status active">Headquarters</span>
+                        {% else %}
+                        <span class="badge-status pending">Branch</span>
+                        {% endif %}
+                    </td>
+                    <td><span class="badge-status active">Active</span></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 2rem;">No branches registered.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

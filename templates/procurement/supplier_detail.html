@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% load erp_tags %}
+
+{% block title %}{{ supplier.name }} ({{ supplier.supplier_code }}){% endblock %}
+{% block page_title %}Supplier Account View{% endblock %}
+
+{% block content %}
+<div class="supplier-detail-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <a href="{% url 'procurement:supplier_list' %}" class="nexus-btn btn-outline">&larr; Back to Suppliers</a>
+        <div style="display: flex; gap: 0.5rem;">
+            <a href="{% url 'procurement:po_create' %}?supplier={{ supplier.pk }}" class="nexus-btn btn-primary">+ Create Purchase Order</a>
+            <a href="{% url 'procurement:supplier_edit' supplier.pk %}" class="nexus-btn btn-secondary">✏️ Edit Supplier</a>
+        </div>
+    </div>
+
+    <!-- Hero Card -->
+    <div class="nexus-card" style="padding: 1.5rem; margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <h2 style="font-size: 1.5rem; font-weight: 700;">{{ supplier.name }}</h2>
+                    <span class="badge-status active">Approved Vendor</span>
+                </div>
+                <p style="color: var(--nexus-text-muted); font-size: 0.9rem;">
+                    Code: <code>{{ supplier.supplier_code }}</code> &bull; Tax ID: {{ supplier.tax_identifier|default:"None" }} &bull; Payment Terms: {{ supplier.payment_terms_days }} Days
+                </p>
+                <div style="margin-top: 0.75rem; font-size: 0.85rem; display: flex; gap: 1.5rem;">
+                    <span>📧 {{ supplier.email }}</span>
+                    <span>📞 {{ supplier.phone }}</span>
+                    <span>🌐 <a href="{{ supplier.website }}" target="_blank">{{ supplier.website }}</a></span>
+                </div>
+            </div>
+
+            <div style="text-align: right;">
+                <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--nexus-text-muted);">Supplier Rating</div>
+                <div style="font-size: 1.5rem; font-weight: 800; color: #f59e0b;">⭐ {{ supplier.rating_score }}/5.0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Purchase Orders & Invoices -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+        <div class="nexus-card">
+            <div class="card-header">
+                <h3 class="card-title">📋 Purchase Orders</h3>
+            </div>
+            <div class="card-body" style="padding: 0;">
+                <table class="nexus-table">
+                    <thead>
+                        <tr>
+                            <th>PO #</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for po in purchase_orders %}
+                        <tr>
+                            <td><code>{{ po.po_number }}</code></td>
+                            <td>{{ po.order_date|date:"M d, Y" }}</td>
+                            <td><strong>{{ po.total_amount|currency }}</strong></td>
+                            <td><span class="badge-status active">{{ po.get_status_display }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" style="text-align: center; padding: 1.5rem; color: var(--nexus-text-muted);">No purchase orders yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="nexus-card">
+            <div class="card-header">
+                <h3 class="card-title">🧾 Vendor Bills & Invoices</h3>
+            </div>
+            <div class="card-body" style="padding: 0;">
+                <table class="nexus-table">
+                    <thead>
+                        <tr>
+                            <th>Bill #</th>
+                            <th>Date</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for inv in invoices %}
+                        <tr>
+                            <td><code>{{ inv.system_bill_number }}</code></td>
+                            <td>{{ inv.invoice_date|date:"M d, Y" }}</td>
+                            <td><strong>{{ inv.total_amount|currency }}</strong></td>
+                            <td><span class="badge-status active">{{ inv.get_payment_status_display }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" style="text-align: center; padding: 1.5rem; color: var(--nexus-text-muted);">No vendor bills recorded.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

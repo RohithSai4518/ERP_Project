@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% load erp_tags %}
+
+{% block title %}Profit & Loss Statement{% endblock %}
+{% block page_title %}Income Statement (P&amp;L){% endblock %}
+
+{% block content %}
+<div class="pnl-container" style="max-width: 850px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <a href="{% url 'accounting:chart_of_accounts' %}" class="nexus-btn btn-outline">&larr; Chart of Accounts</a>
+        <button onclick="window.print();" class="nexus-btn btn-secondary">🖨️ Print Statement</button>
+    </div>
+
+    <!-- P&L Paper Card -->
+    <div class="nexus-card" style="padding: 2.5rem;">
+        <div style="text-align: center; margin-bottom: 2rem; border-bottom: 2px solid var(--nexus-border); padding-bottom: 1.5rem;">
+            <h1 style="font-size: 1.5rem; font-weight: 800; color: var(--nexus-primary);">{{ erp_company.name }}</h1>
+            <h3 style="font-size: 1.1rem; font-weight: 700; text-transform: uppercase;">Income Statement (Profit &amp; Loss)</h3>
+            <p style="font-size: 0.85rem; color: var(--nexus-text-muted);">Current Accounting Year 2026</p>
+        </div>
+
+        <!-- 1. Revenues -->
+        <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--nexus-primary); margin-bottom: 0.5rem;">Operating Revenue & Sales</h4>
+        <table class="nexus-table" style="margin-bottom: 1.5rem;">
+            <tbody>
+                {% for rev in pnl.revenues %}
+                <tr>
+                    <td><code>{{ rev.code }}</code> {{ rev.name }}</td>
+                    <td style="text-align: right; width: 180px;">{{ rev.amount|currency }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td style="color: var(--nexus-text-muted);">No sales revenue posted</td>
+                    <td style="text-align: right;">$0.00</td>
+                </tr>
+                {% endfor %}
+                <tr style="font-weight: bold; background: var(--nexus-bg-muted);">
+                    <td>Total Operating Revenue</td>
+                    <td style="text-align: right; color: var(--nexus-primary);">{{ pnl.total_revenue|currency }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- 2. Cost of Goods Sold (COGS) -->
+        <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--nexus-warning); margin-bottom: 0.5rem;">Cost of Goods Sold (COGS)</h4>
+        <table class="nexus-table" style="margin-bottom: 1.5rem;">
+            <tbody>
+                {% for c in pnl.cogs %}
+                <tr>
+                    <td><code>{{ c.code }}</code> {{ c.name }}</td>
+                    <td style="text-align: right; width: 180px;">{{ c.amount|currency }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td style="color: var(--nexus-text-muted);">No COGS entries</td>
+                    <td style="text-align: right;">$0.00</td>
+                </tr>
+                {% endfor %}
+                <tr style="font-weight: bold; background: var(--nexus-bg-muted);">
+                    <td>Total Cost of Sales</td>
+                    <td style="text-align: right;">{{ pnl.total_cogs|currency }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Gross Profit Bar -->
+        <div style="background: var(--nexus-bg-muted); border-radius: 6px; padding: 1rem; display: flex; justify-content: space-between; font-size: 1.1rem; font-weight: 800; margin-bottom: 2rem;">
+            <span>GROSS PROFIT</span>
+            <span style="color: var(--nexus-primary);">{{ pnl.gross_profit|currency }}</span>
+        </div>
+
+        <!-- 3. Operating Expenses -->
+        <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--nexus-danger); margin-bottom: 0.5rem;">Operating Expenses (OPEX)</h4>
+        <table class="nexus-table" style="margin-bottom: 1.5rem;">
+            <tbody>
+                {% for exp in pnl.expenses %}
+                <tr>
+                    <td><code>{{ exp.code }}</code> {{ exp.name }}</td>
+                    <td style="text-align: right; width: 180px;">{{ exp.amount|currency }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td style="color: var(--nexus-text-muted);">No operating expenses</td>
+                    <td style="text-align: right;">$0.00</td>
+                </tr>
+                {% endfor %}
+                <tr style="font-weight: bold; background: var(--nexus-bg-muted);">
+                    <td>Total Operating Expenses</td>
+                    <td style="text-align: right; color: var(--nexus-danger);">{{ pnl.total_expenses|currency }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Net Income Highlight -->
+        <div style="background: var(--nexus-primary-light); border: 2px solid var(--nexus-primary); border-radius: 8px; padding: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <span style="font-size: 1rem; font-weight: 800; text-transform: uppercase; color: var(--nexus-primary);">NET OPERATING INCOME / (LOSS)</span>
+            </div>
+            <div style="font-size: 1.85rem; font-weight: 900; color: {% if pnl.net_income >= 0 %}var(--nexus-success){% else %}var(--nexus-danger){% endif %};">
+                {{ pnl.net_income|currency }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+{% load erp_tags %}
+
+{% block title %}{{ project.name }} ({{ project.project_code }}){% endblock %}
+{% block page_title %}Project Sprint & Tasks{% endblock %}
+
+{% block content %}
+<div class="project-detail-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <a href="{% url 'projects:project_list' %}" class="nexus-btn btn-outline">&larr; Back to Projects</a>
+        <div style="display: flex; gap: 0.5rem;">
+            <button class="nexus-btn btn-primary" onclick="document.getElementById('taskModal').style.display='block';">+ Add Task</button>
+            <button class="nexus-btn btn-secondary" onclick="document.getElementById('timesheetModal').style.display='block';">⏱️ Log Timesheet</button>
+        </div>
+    </div>
+
+    <!-- Project Banner -->
+    <div class="nexus-card" style="padding: 1.5rem; margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <h2 style="font-size: 1.5rem; font-weight: 700;">{{ project.name }}</h2>
+                    <span class="badge-status active">{{ project.get_status_display }}</span>
+                </div>
+                <p style="color: var(--nexus-text-muted); font-size: 0.9rem;">
+                    Code: <code>{{ project.project_code }}</code> &bull; Client: {{ project.customer.name|default:"Internal Operations" }} &bull; Lead: {{ project.project_manager.get_full_name }}
+                </p>
+                <div style="margin-top: 0.75rem; display: flex; gap: 2rem; font-size: 0.85rem;">
+                    <span>Budget: <strong>{{ project.budget|currency }}</strong></span>
+                    <span>Actual Cost: <strong style="color: var(--nexus-danger);">{{ project.actual_cost|currency }}</strong></span>
+                    <span>Completion: <strong>{{ project.progress_percent }}%</strong></span>
+                </div>
+            </div>
+            <div style="width: 180px;">
+                <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--nexus-text-muted); margin-bottom: 0.25rem;">Overall Progress</div>
+                <div style="height: 10px; background: var(--nexus-bg-muted); border-radius: 5px; overflow: hidden;">
+                    <div style="width: {{ project.progress_percent }}%; height: 100%; background: var(--nexus-primary);"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Project Kanban Board -->
+    <div class="kanban-board">
+        <!-- To Do -->
+        <div class="kanban-column" data-status="todo">
+            <div class="kanban-column-header">
+                <span>To Do / Backlog</span>
+                <span class="kanban-counter">{{ kanban.todo|length }}</span>
+            </div>
+            <div class="kanban-cards-container">
+                {% for task in kanban.todo %}
+                <div class="kanban-card" data-item-id="{{ task.id }}" data-update-url="{% url 'projects:update_task_status' project.pk task.id %}">
+                    <div class="kanban-card-title">{{ task.title }}</div>
+                    <div style="font-size: 0.75rem; color: var(--nexus-text-muted);">
+                        <code>{{ task.task_code }}</code> &bull; Assigned: {{ task.assigned_to.username|default:"Unassigned" }}
+                    </div>
+                    <div class="kanban-card-meta">
+                        <span>⏱️ {{ task.actual_hours }}/{{ task.estimated_hours }}h</span>
+                        <span class="badge-status draft">{{ task.get_priority_display }}</span>
+                    </div>
+                </div>
+                {% empty %}
+                <div style="text-align: center; padding: 1.5rem; color: var(--nexus-text-muted); font-size: 0.75rem;">No tasks in To Do</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- In Progress -->
+        <div class="kanban-column" data-status="in_progress">
+            <div class="kanban-column-header">
+                <span>In Progress</span>
+                <span class="kanban-counter">{{ kanban.in_progress|length }}</span>
+            </div>
+            <div class="kanban-cards-container">
+                {% for task in kanban.in_progress %}
+                <div class="kanban-card" data-item-id="{{ task.id }}" data-update-url="{% url 'projects:update_task_status' project.pk task.id %}">
+                    <div class="kanban-card-title">{{ task.title }}</div>
+                    <div style="font-size: 0.75rem; color: var(--nexus-text-muted);">
+                        <code>{{ task.task_code }}</code> &bull; Assigned: {{ task.assigned_to.username|default:"Unassigned" }}
+                    </div>
+                    <div class="kanban-card-meta">
+                        <span>⏱️ {{ task.actual_hours }}/{{ task.estimated_hours }}h</span>
+                        <span class="badge-status pending">{{ task.get_priority_display }}</span>
+                    </div>
+                </div>
+                {% empty %}
+                <div style="text-align: center; padding: 1.5rem; color: var(--nexus-text-muted); font-size: 0.75rem;">No active tasks</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Review -->
+        <div class="kanban-column" data-status="review">
+            <div class="kanban-column-header">
+                <span>Under Review / QA</span>
+                <span class="kanban-counter">{{ kanban.review|length }}</span>
+            </div>
+            <div class="kanban-cards-container">
+                {% for task in kanban.review %}
+                <div class="kanban-card" data-item-id="{{ task.id }}" data-update-url="{% url 'projects:update_task_status' project.pk task.id %}">
+                    <div class="kanban-card-title">{{ task.title }}</div>
+                    <div style="font-size: 0.75rem; color: var(--nexus-text-muted);">
+                        <code>{{ task.task_code }}</code> &bull; Assigned: {{ task.assigned_to.username|default:"Unassigned" }}
+                    </div>
+                    <div class="kanban-card-meta">
+                        <span>⏱️ {{ task.actual_hours }}/{{ task.estimated_hours }}h</span>
+                    </div>
+                </div>
+                {% empty %}
+                <div style="text-align: center; padding: 1.5rem; color: var(--nexus-text-muted); font-size: 0.75rem;">No tasks in review</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Done -->
+        <div class="kanban-column" data-status="done">
+            <div class="kanban-column-header">
+                <span>Completed / Done</span>
+                <span class="kanban-counter">{{ kanban.done|length }}</span>
+            </div>
+            <div class="kanban-cards-container">
+                {% for task in kanban.done %}
+                <div class="kanban-card" data-item-id="{{ task.id }}" data-update-url="{% url 'projects:update_task_status' project.pk task.id %}">
+                    <div class="kanban-card-title" style="text-decoration: line-through;">{{ task.title }}</div>
+                    <div style="font-size: 0.75rem; color: var(--nexus-text-muted);">
+                        <code>{{ task.task_code }}</code> &bull; Completed
+                    </div>
+                    <div class="kanban-card-meta">
+                        <span>⏱️ {{ task.actual_hours }}h logged</span>
+                        <span class="badge-status active">✓ Done</span>
+                    </div>
+                </div>
+                {% empty %}
+                <div style="text-align: center; padding: 1.5rem; color: var(--nexus-text-muted); font-size: 0.75rem;">No completed tasks yet</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Task Modal -->
+    <div id="taskModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: var(--nexus-bg-surface); max-width: 550px; margin: 5rem auto; border-radius: 12px; padding: 2rem; box-shadow: var(--nexus-shadow-xl);">
+            <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem;">➕ Create New Task</h3>
+            <form method="post" action="{% url 'projects:add_task' project.pk %}">
+                {% csrf_token %}
+                <div style="margin-bottom: 1rem;">
+                    <label class="form-label">Task Title *</label>
+                    {{ task_form.title }}
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                    <div>
+                        <label class="form-label">Assign To</label>
+                        {{ task_form.assigned_to }}
+                    </div>
+                    <div>
+                        <label class="form-label">Priority</label>
+                        {{ task_form.priority }}
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                    <div>
+                        <label class="form-label">Estimated Hours</label>
+                        {{ task_form.estimated_hours }}
+                    </div>
+                    <div>
+                        <label class="form-label">Due Date</label>
+                        {{ task_form.due_date }}
+                    </div>
+                </div>
+                <div style="margin-bottom: 1.5rem;">
+                    <label class="form-label">Description</label>
+                    {{ task_form.description }}
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+                    <button type="button" class="nexus-btn btn-outline" onclick="document.getElementById('taskModal').style.display='none';">Cancel</button>
+                    <button type="submit" class="nexus-btn btn-primary">Create Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Log Timesheet Modal -->
+    <div id="timesheetModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: var(--nexus-bg-surface); max-width: 500px; margin: 5rem auto; border-radius: 12px; padding: 2rem; box-shadow: var(--nexus-shadow-xl);">
+            <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem;">⏱️ Log Work Timesheet</h3>
+            <form method="post" action="{% url 'projects:log_timesheet' project.pk %}">
+                {% csrf_token %}
+                <div style="margin-bottom: 1rem;">
+                    <label class="form-label">Task *</label>
+                    {{ timesheet_form.task }}
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                    <div>
+                        <label class="form-label">Date *</label>
+                        {{ timesheet_form.date }}
+                    </div>
+                    <div>
+                        <label class="form-label">Hours Logged *</label>
+                        {{ timesheet_form.hours }}
+                    </div>
+                </div>
+                <div style="margin-bottom: 1.5rem;">
+                    <label class="form-label">Work Description *</label>
+                    {{ timesheet_form.description }}
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+                    <button type="button" class="nexus-btn btn-outline" onclick="document.getElementById('timesheetModal').style.display='none';">Cancel</button>
+                    <button type="submit" class="nexus-btn btn-success">Log Work Time</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/nexus-kanban.js"></script>
+{% endblock %}

@@ -1,0 +1,86 @@
+/* ==========================================================================
+   NEXUS ERP DESIGN SYSTEM - KANBAN & SWIMLANES
+   ========================================================================== */
+
+.kanban-board {
+    display: flex;
+    gap: 1.25rem;
+    overflow-x: auto;
+    padding-bottom: 1.5rem;
+    min-height: calc(100vh - 220px);
+}
+
+.kanban-column {
+    flex: 0 0 320px;
+    background-color: var(--nexus-bg-muted);
+    border-radius: var(--nexus-radius-lg);
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 200px);
+    border: 1px solid var(--nexus-border);
+}
+
+.kanban-column-header {
+    padding: 1rem;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--nexus-text-main);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--nexus-border);
+}
+
+.kanban-counter {
+    background-color: rgba(0, 0, 0, 0.08);
+    padding: 0.15rem 0.5rem;
+    border-radius: var(--nexus-radius-full);
+    font-size: 0.75rem;
+}
+
+.kanban-cards-container {
+    padding: 0.75rem;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.kanban-card {
+    background-color: var(--nexus-bg-surface);
+    border: 1px solid var(--nexus-border);
+    border-radius: var(--nexus-radius-md);
+    padding: 1rem;
+    box-shadow: var(--nexus-shadow-xs);
+    cursor: grab;
+    transition: transform var(--nexus-transition-fast), box-shadow var(--nexus-transition-fast);
+}
+
+.kanban-card:hover {
+    box-shadow: var(--nexus-shadow-md);
+    transform: translateY(-2px);
+}
+
+.kanban-card.dragging {
+    opacity: 0.5;
+    cursor: grabbing;
+}
+
+.kanban-card-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--nexus-text-main);
+    margin-bottom: 0.35rem;
+}
+
+.kanban-card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--nexus-text-muted);
+    margin-top: 0.75rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--nexus-border-light);
+}

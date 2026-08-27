@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Daily Attendance Sheet{% endblock %}
+{% block page_title %}Daily Attendance Sheet{% endblock %}
+
+{% block content %}
+<div class="attendance-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">Daily Attendance Register & Punch Times</h2>
+            <p style="color: var(--nexus-text-muted); font-size: 0.85rem;">Date: <strong>{{ selected_date|date:"l, F d, Y" }}</strong> &bull; Present: <span class="badge-status active">{{ present_count }}</span></p>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+            <a href="{% url 'attendance:kiosk' %}" class="nexus-btn btn-primary">📱 Open Check-in Kiosk</a>
+        </div>
+    </div>
+
+    <!-- Date Selector -->
+    <div class="nexus-card" style="padding: 1rem; margin-bottom: 1.25rem;">
+        <form method="get" style="display: flex; gap: 1rem; align-items: center;">
+            <label class="form-label" style="margin-bottom: 0;">Select Date:</label>
+            <input type="date" name="date" value="{{ selected_date|date:'Y-m-d' }}" class="form-control" style="max-width: 200px;">
+            <button type="submit" class="nexus-btn btn-secondary">Load Register</button>
+        </form>
+    </div>
+
+    <div class="nexus-table-container">
+        <table class="nexus-table">
+            <thead>
+                <tr>
+                    <th>Emp ID</th>
+                    <th>Employee Name</th>
+                    <th>Shift</th>
+                    <th>Check In</th>
+                    <th>Check Out</th>
+                    <th>Worked Hrs</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for att in attendance_records %}
+                <tr>
+                    <td><code>{{ att.employee.employee_number }}</code></td>
+                    <td><strong>{{ att.employee.get_full_name }}</strong></td>
+                    <td>{{ att.shift.name|default:"Standard Day Shift" }}</td>
+                    <td>{{ att.first_in|time:"H:i"|default:"—" }}</td>
+                    <td>{{ att.last_out|time:"H:i"|default:"—" }}</td>
+                    <td>{{ att.total_working_hours|floatformat:1 }} hrs</td>
+                    <td>
+                        {% if att.status == 'present' %}
+                        <span class="badge-status active">Present</span>
+                        {% elif att.status == 'late' %}
+                        <span class="badge-status pending">Late Arrival</span>
+                        {% elif att.status == 'absent' %}
+                        <span class="badge-status void">Absent</span>
+                        {% else %}
+                        <span class="badge-status draft">{{ att.get_status_display }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 2rem; color: var(--nexus-text-muted);">No attendance logged for this date.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

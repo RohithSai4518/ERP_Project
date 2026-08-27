@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Attendance Check-In Kiosk{% endblock %}
+{% block page_title %}Self-Service Attendance Kiosk{% endblock %}
+
+{% block content %}
+<div class="kiosk-container" style="max-width: 600px; margin: 2rem auto; text-align: center;">
+    <div class="nexus-card" style="padding: 2.5rem;">
+        <div style="font-size: 3rem; margin-bottom: 1rem;">⏱️</div>
+        <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem;">Daily Check-In & Check-Out Kiosk</h2>
+        <p style="color: var(--nexus-text-muted); font-size: 0.9rem; margin-bottom: 2rem;">
+            Current System Time: <strong id="liveClock">--:--:--</strong>
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+            <div style="margin-bottom: 1.5rem; text-align: left;">
+                <label class="form-label">Employee Number or Name</label>
+                <select name="employee_id" class="form-select" style="padding: 0.75rem;">
+                    <option value="">Select your employee profile...</option>
+                    {% for emp in employees %}
+                    <option value="{{ emp.id }}">{{ emp.employee_number }} - {{ emp.get_full_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <button type="submit" name="punch_type" value="in" class="nexus-btn btn-success" style="padding: 1rem; font-size: 1rem;">
+                    🟢 Check IN (Arrival)
+                </button>
+                <button type="submit" name="punch_type" value="out" class="nexus-btn btn-danger" style="padding: 1rem; font-size: 1rem;">
+                    🔴 Check OUT (Departure)
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function updateClock() {
+        const now = new Date();
+        const el = document.getElementById('liveClock');
+        if (el) el.textContent = now.toLocaleTimeString();
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+</script>
+{% endblock %}

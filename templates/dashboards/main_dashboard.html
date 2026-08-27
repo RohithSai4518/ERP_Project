@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+{% load erp_tags %}
+
+{% block title %}Executive KPI Cockpit{% endblock %}
+{% block page_title %}Executive KPI Cockpit{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Top Action Banner -->
+    <div class="dashboard-header-banner">
+        <div class="banner-text">
+            <h2>Welcome back, {{ request.user.first_name|default:request.user.username }} 👋</h2>
+            <p>Here is your real-time enterprise overview for <strong>{{ erp_company.name }}</strong>.</p>
+        </div>
+        <div class="banner-actions">
+            <a href="{% url 'sales:quotation_create' %}" class="nexus-btn btn-primary">+ New Quotation</a>
+            <a href="{% url 'procurement:po_create' %}" class="nexus-btn btn-secondary">+ New Purchase Order</a>
+            <a href="{% url 'reports:index' %}" class="nexus-btn btn-outline">📊 View Reports</a>
+        </div>
+    </div>
+
+    <!-- Executive KPI Stat Cards -->
+    <div class="kpi-grid">
+        <!-- Monthly Revenue -->
+        <div class="kpi-card stat-success">
+            <div class="kpi-card-header">
+                <span class="kpi-label">Monthly Revenue</span>
+                <span class="kpi-icon">💰</span>
+            </div>
+            <div class="kpi-value">{{ metrics.monthly_revenue|currency }}</div>
+            <div class="kpi-footer">
+                <span class="text-trend-positive">↑ Active Invoicing</span>
+                <span class="kpi-subtext">This Month</span>
+            </div>
+        </div>
+
+        <!-- Cash in Banks -->
+        <div class="kpi-card stat-info">
+            <div class="kpi-card-header">
+                <span class="kpi-label">Total Cash Liquidity</span>
+                <span class="kpi-icon">🏦</span>
+            </div>
+            <div class="kpi-value">{{ metrics.cash_balance|currency }}</div>
+            <div class="kpi-footer">
+                <span class="kpi-subtext">Across All Bank Accounts</span>
+            </div>
+        </div>
+
+        <!-- Accounts Receivable (A/R) -->
+        <div class="kpi-card stat-warning">
+            <div class="kpi-card-header">
+                <span class="kpi-label">Accounts Receivable (A/R)</span>
+                <span class="kpi-icon">📈</span>
+            </div>
+            <div class="kpi-value">{{ metrics.total_ar|currency }}</div>
+            <div class="kpi-footer">
+                <span class="kpi-subtext">Uncollected Invoices</span>
+            </div>
+        </div>
+
+        <!-- Accounts Payable (A/P) -->
+        <div class="kpi-card stat-danger">
+            <div class="kpi-card-header">
+                <span class="kpi-label">Accounts Payable (A/P)</span>
+                <span class="kpi-icon">📉</span>
+            </div>
+            <div class="kpi-value">{{ metrics.total_ap|currency }}</div>
+            <div class="kpi-footer">
+                <span class="kpi-subtext">Outstanding Vendor Bills</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Secondary KPI Row -->
+    <div class="kpi-grid secondary-kpis">
+        <div class="kpi-card-sm">
+            <span class="kpi-sm-icon">📦</span>
+            <div class="kpi-sm-info">
+                <span class="kpi-sm-label">Inventory Valuation</span>
+                <span class="kpi-sm-val">{{ metrics.inventory_valuation|currency }}</span>
+            </div>
+        </div>
+        <div class="kpi-card-sm">
+            <span class="kpi-sm-icon">🎯</span>
+            <div class="kpi-sm-info">
+                <span class="kpi-sm-label">Sales Pipeline</span>
+                <span class="kpi-sm-val">{{ metrics.pipeline_value|currency }}</span>
+            </div>
+        </div>
+        <div class="kpi-card-sm">
+            <span class="kpi-sm-icon">👥</span>
+            <div class="kpi-sm-info">
+                <span class="kpi-sm-label">Workforce & Attendance</span>
+                <span class="kpi-sm-val">{{ metrics.active_employees }} Staff ({{ metrics.attendance_rate }}% Present)</span>
+            </div>
+        </div>
+        <div class="kpi-card-sm">
+            <span class="kpi-sm-icon">🎧</span>
+            <div class="kpi-sm-info">
+                <span class="kpi-sm-label">Active Support Tickets</span>
+                <span class="kpi-sm-val">{{ metrics.open_tickets }} Open</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive Charts Row -->
+    <div class="dashboard-charts-grid">
+        <!-- Sales Revenue Trend Chart -->
+        <div class="nexus-card chart-card">
+            <div class="card-header">
+                <h3 class="card-title">📈 6-Month Revenue & Invoicing Trend</h3>
+            </div>
+            <div class="card-body">
+                <div class="chart-canvas-container" id="revenueTrendChart" 
+                     data-chart-type="line" 
+                     data-labels='{{ charts.revenue_trend.labels|safe }}'
+                     data-values='{{ charts.revenue_trend.data|safe }}'>
+                    <!-- Native SVG rendered by nexus-charts.js -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Customers Donut Chart -->
+        <div class="nexus-card chart-card">
+            <div class="card-header">
+                <h3 class="card-title">🏆 Top Revenue Customers</h3>
+            </div>
+            <div class="card-body">
+                <div class="chart-canvas-container" id="topCustomersChart" 
+                     data-chart-type="donut" 
+                     data-labels='{{ charts.top_customers.labels|safe }}'
+                     data-values='{{ charts.top_customers.data|safe }}'>
+                    <!-- Native SVG rendered by nexus-charts.js -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Navigation Matrix -->
+    <div class="quick-access-matrix">
+        <h3 class="matrix-title">Enterprise Functional Modules</h3>
+        <div class="matrix-grid">
+            <a href="{% url 'employees:employee_list' %}" class="matrix-card">
+                <span class="matrix-icon">👥</span>
+                <span class="matrix-name">Human Resources</span>
+                <span class="matrix-desc">Employee records, org charts, contracts</span>
+            </a>
+            <a href="{% url 'attendance:attendance_list' %}" class="matrix-card">
+                <span class="matrix-icon">⏱️</span>
+                <span class="matrix-name">Attendance & Kiosk</span>
+                <span class="matrix-desc">Biometric logs, punches, shifts</span>
+            </a>
+            <a href="{% url 'leave_management:leave_list' %}" class="matrix-card">
+                <span class="matrix-icon">🌴</span>
+                <span class="matrix-name">Leave Management</span>
+                <span class="matrix-desc">Allocations, approvals, holiday schedules</span>
+            </a>
+            <a href="{% url 'payroll:payroll_list' %}" class="matrix-card">
+                <span class="matrix-icon">💵</span>
+                <span class="matrix-name">Payroll & Compensation</span>
+                <span class="matrix-desc">Tax calculator, batch payslips, direct deposit</span>
+            </a>
+            <a href="{% url 'crm:opportunity_kanban' %}" class="matrix-card">
+                <span class="matrix-icon">🤝</span>
+                <span class="matrix-name">CRM & Deals</span>
+                <span class="matrix-desc">Sales pipeline, customer 360, lead stages</span>
+            </a>
+            <a href="{% url 'sales:quotation_list' %}" class="matrix-card">
+                <span class="matrix-icon">📑</span>
+                <span class="matrix-name">Sales & Orders</span>
+                <span class="matrix-desc">Quotations, sales orders, deliveries</span>
+            </a>
+            <a href="{% url 'sales:invoice_list' %}" class="matrix-card">
+                <span class="matrix-icon">💳</span>
+                <span class="matrix-name">Invoicing & A/R</span>
+                <span class="matrix-desc">Customer billing, collections, receipts</span>
+            </a>
+            <a href="{% url 'inventory:stock_list' %}" class="matrix-card">
+                <span class="matrix-icon">📦</span>
+                <span class="matrix-name">Inventory Matrix</span>
+                <span class="matrix-desc">Warehouse stock, FIFO layers, transfers</span>
+            </a>
+            <a href="{% url 'procurement:po_list' %}" class="matrix-card">
+                <span class="matrix-icon">🏭</span>
+                <span class="matrix-name">Procurement & P2P</span>
+                <span class="matrix-desc">Suppliers, purchase orders, GRN, 3-way match</span>
+            </a>
+            <a href="{% url 'accounting:chart_of_accounts' %}" class="matrix-card">
+                <span class="matrix-icon">🏛️</span>
+                <span class="matrix-name">Finance & GL</span>
+                <span class="matrix-desc">Double-entry ledger, P&L, Balance Sheet</span>
+            </a>
+            <a href="{% url 'projects:project_list' %}" class="matrix-card">
+                <span class="matrix-icon">🚀</span>
+                <span class="matrix-name">Projects & Sprints</span>
+                <span class="matrix-desc">Task Kanban, timesheets, project budgets</span>
+            </a>
+            <a href="{% url 'assets:asset_list' %}" class="matrix-card">
+                <span class="matrix-icon">💻</span>
+                <span class="matrix-name">Fixed Assets</span>
+                <span class="matrix-desc">Depreciation schedules, maintenance logs</span>
+            </a>
+            <a href="{% url 'expenses:claim_list' %}" class="matrix-card">
+                <span class="matrix-icon">🧾</span>
+                <span class="matrix-name">Expense Claims</span>
+                <span class="matrix-desc">Reimbursements, receipts, manager approvals</span>
+            </a>
+            <a href="{% url 'support:ticket_list' %}" class="matrix-card">
+                <span class="matrix-icon">🎧</span>
+                <span class="matrix-name">Helpdesk & SLA</span>
+                <span class="matrix-desc">Support tickets, customer threads, SLA metrics</span>
+            </a>
+            <a href="{% url 'reports:index' %}" class="matrix-card">
+                <span class="matrix-icon">📊</span>
+                <span class="matrix-name">Report Center</span>
+                <span class="matrix-desc">AR/AP aging, stock valuation, CSV export</span>
+            </a>
+            <a href="{% url 'audit:audit_list' %}" class="matrix-card">
+                <span class="matrix-icon">📜</span>
+                <span class="matrix-name">Audit Trail</span>
+                <span class="matrix-desc">Security logging, change diffs, actor history</span>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account - Nexus ERP</title>
+    <link rel="stylesheet" href="/static/css/nexus-core.css">
+    <link rel="stylesheet" href="/static/css/nexus-components.css">
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+            padding: 1rem;
+        }
+        .signup-card {
+            width: 100%;
+            max-width: 520px;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+            padding: 2.5rem;
+        }
+        .signup-brand { text-align: center; margin-bottom: 1.75rem; }
+        .signup-brand h1 { font-size: 1.75rem; font-weight: 800; color: #0f172a; margin-bottom: .35rem; }
+        .signup-brand h1 b { color: #2563eb; }
+        .signup-brand p { font-size: .85rem; color: #64748b; margin: 0; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+        .form-group { margin-bottom: 1.1rem; }
+        .form-group.full-width { grid-column: 1 / -1; }
+        .field-error { color: #b91c1c; display: block; font-size: .78rem; margin-top: .35rem; }
+        .help-text { color: #64748b; display: block; font-size: .75rem; margin-top: .35rem; }
+        .account-link { text-align: center; margin-top: 1.25rem; color: #64748b; font-size: .85rem; }
+        .account-link a { color: #2563eb; }
+        @media (max-width: 520px) { .form-grid { grid-template-columns: 1fr; } .form-group.full-width { grid-column: auto; } .signup-card { padding: 1.75rem; } }
+    </style>
+</head>
+<body>
+    <main class="signup-card">
+        <div class="signup-brand">
+            <h1>NEXUS<b>ERP</b></h1>
+            <p>Create your enterprise workspace account</p>
+        </div>
+
+        <form method="post" action="{% url 'accounts:signup' %}">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                {% for error in form.non_field_errors %}<div class="nexus-alert alert-danger">{{ error }}</div>{% endfor %}
+            {% endif %}
+            <div class="form-grid">
+                {% for field in form %}
+                    <div class="form-group{% if field.name == 'username' or field.name == 'email' %} full-width{% endif %}">
+                        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}<span class="help-text">{{ field.help_text|safe }}</span>{% endif %}
+                        {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+            <button type="submit" class="nexus-btn btn-primary" style="width: 100%; padding: .75rem; margin-top: .35rem;">Create account</button>
+        </form>
+        <div class="account-link">Already have an account? <a href="{% url 'accounts:login' %}">Sign in</a></div>
+    </main>
+</body>
+</html>

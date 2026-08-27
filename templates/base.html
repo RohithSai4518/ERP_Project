@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Overview{% endblock %} - {{ erp_company.name|default:"Nexus ERP" }}</title>
+    
+    <!-- Nexus Design System CSS -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏢</text></svg>">
+    <link rel="stylesheet" href="/static/css/nexus-core.css">
+    <link rel="stylesheet" href="/static/css/nexus-layout.css">
+    <link rel="stylesheet" href="/static/css/nexus-components.css">
+    <link rel="stylesheet" href="/static/css/nexus-kanban.css">
+    <link rel="stylesheet" href="/static/css/nexus-orgchart.css">
+    <link rel="stylesheet" href="/static/css/nexus-print.css" media="print">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="nexus-body">
+    <div class="nexus-app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="nexus-sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <a href="{% url 'dashboards:main_dashboard' %}" class="brand-link">
+                    <div class="brand-icon">
+                        <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                            <polyline points="2 17 12 22 22 17"></polyline>
+                            <polyline points="2 12 12 17 22 12"></polyline>
+                        </svg>
+                    </div>
+                    <div class="brand-text">
+                        <span class="brand-title">NEXUS<b>ERP</b></span>
+                        <span class="brand-subtitle">Enterprise Suite</span>
+                    </div>
+                </a>
+            </div>
+
+            <div class="sidebar-scroll">
+                <nav class="sidebar-nav">
+                    <div class="nav-section-title">CORE</div>
+                    <a href="{% url 'dashboards:main_dashboard' %}" class="nav-item {% if request.resolver_match.app_name == 'dashboards' %}active{% endif %}">
+                        <span class="nav-icon">📊</span>
+                        <span class="nav-label">Dashboard</span>
+                    </a>
+
+                    <div class="nav-section-title">HUMAN RESOURCES</div>
+                    <a href="{% url 'employees:employee_list' %}" class="nav-item {% if request.resolver_match.app_name == 'employees' %}active{% endif %}">
+                        <span class="nav-icon">👥</span>
+                        <span class="nav-label">Employees</span>
+                    </a>
+                    <a href="{% url 'attendance:attendance_list' %}" class="nav-item {% if request.resolver_match.app_name == 'attendance' %}active{% endif %}">
+                        <span class="nav-icon">⏱️</span>
+                        <span class="nav-label">Attendance</span>
+                    </a>
+                    <a href="{% url 'leave_management:leave_list' %}" class="nav-item {% if request.resolver_match.app_name == 'leave_management' %}active{% endif %}">
+                        <span class="nav-icon">🌴</span>
+                        <span class="nav-label">Leave & Holidays</span>
+                    </a>
+                    <a href="{% url 'payroll:payroll_list' %}" class="nav-item {% if request.resolver_match.app_name == 'payroll' %}active{% endif %}">
+                        <span class="nav-icon">💵</span>
+                        <span class="nav-label">Payroll</span>
+                    </a>
+
+                    <div class="nav-section-title">COMMERCE & SALES</div>
+                    <a href="{% url 'crm:customer_list' %}" class="nav-item {% if request.resolver_match.app_name == 'crm' %}active{% endif %}">
+                        <span class="nav-icon">🤝</span>
+                        <span class="nav-label">CRM & Pipeline</span>
+                    </a>
+                    <a href="{% url 'sales:quotation_list' %}" class="nav-item {% if request.resolver_match.app_name == 'sales' and 'quotation' in request.path %}active{% endif %}">
+                        <span class="nav-icon">📑</span>
+                        <span class="nav-label">Quotations</span>
+                    </a>
+                    <a href="{% url 'sales:so_list' %}" class="nav-item {% if request.resolver_match.app_name == 'sales' and 'order' in request.path %}active{% endif %}">
+                        <span class="nav-icon">🛒</span>
+                        <span class="nav-label">Sales Orders</span>
+                    </a>
+                    <a href="{% url 'sales:invoice_list' %}" class="nav-item {% if request.resolver_match.app_name == 'sales' and 'invoice' in request.path %}active{% endif %}">
+                        <span class="nav-icon">💳</span>
+                        <span class="nav-label">Customer Invoices</span>
+                    </a>
+
+                    <div class="nav-section-title">SUPPLY CHAIN</div>
+                    <a href="{% url 'products:product_list' %}" class="nav-item {% if request.resolver_match.app_name == 'products' %}active{% endif %}">
+                        <span class="nav-icon">📦</span>
+                        <span class="nav-label">Product Catalog</span>
+                    </a>
+                    <a href="{% url 'inventory:stock_list' %}" class="nav-item {% if request.resolver_match.app_name == 'inventory' and 'movement' not in request.path %}active{% endif %}">
+                        <span class="nav-icon">🏬</span>
+                        <span class="nav-label">Inventory & Stock</span>
+                    </a>
+                    <a href="{% url 'inventory:movement_list' %}" class="nav-item {% if request.resolver_match.app_name == 'inventory' and 'movement' in request.path %}active{% endif %}">
+                        <span class="nav-icon">🔄</span>
+                        <span class="nav-label">Stock Ledger</span>
+                    </a>
+                    <a href="{% url 'procurement:supplier_list' %}" class="nav-item {% if request.resolver_match.app_name == 'procurement' and 'supplier' in request.path %}active{% endif %}">
+                        <span class="nav-icon">🏭</span>
+                        <span class="nav-label">Suppliers</span>
+                    </a>
+                    <a href="{% url 'procurement:po_list' %}" class="nav-item {% if request.resolver_match.app_name == 'procurement' and 'order' in request.path %}active{% endif %}">
+                        <span class="nav-icon">📋</span>
+                        <span class="nav-label">Purchase Orders</span>
+                    </a>
+
+                    <div class="nav-section-title">FINANCE & ASSETS</div>
+                    <a href="{% url 'accounting:chart_of_accounts' %}" class="nav-item {% if request.resolver_match.app_name == 'accounting' and 'chart' in request.path %}active{% endif %}">
+                        <span class="nav-icon">🏛️</span>
+                        <span class="nav-label">Chart of Accounts</span>
+                    </a>
+                    <a href="{% url 'accounting:journal_list' %}" class="nav-item {% if request.resolver_match.app_name == 'accounting' and 'journal' in request.path %}active{% endif %}">
+                        <span class="nav-icon">📖</span>
+                        <span class="nav-label">General Ledger</span>
+                    </a>
+                    <a href="{% url 'accounting:balance_sheet' %}" class="nav-item {% if request.resolver_match.app_name == 'accounting' and 'balance-sheet' in request.path %}active{% endif %}">
+                        <span class="nav-icon">📈</span>
+                        <span class="nav-label">Financial Statements</span>
+                    </a>
+                    <a href="{% url 'assets:asset_list' %}" class="nav-item {% if request.resolver_match.app_name == 'assets' %}active{% endif %}">
+                        <span class="nav-icon">💻</span>
+                        <span class="nav-label">Fixed Assets</span>
+                    </a>
+                    <a href="{% url 'expenses:claim_list' %}" class="nav-item {% if request.resolver_match.app_name == 'expenses' %}active{% endif %}">
+                        <span class="nav-icon">🧾</span>
+                        <span class="nav-label">Expense Claims</span>
+                    </a>
+
+                    <div class="nav-section-title">OPERATIONS & SUPPORT</div>
+                    <a href="{% url 'projects:project_list' %}" class="nav-item {% if request.resolver_match.app_name == 'projects' %}active{% endif %}">
+                        <span class="nav-icon">🚀</span>
+                        <span class="nav-label">Projects & Tasks</span>
+                    </a>
+                    <a href="{% url 'support:ticket_list' %}" class="nav-item {% if request.resolver_match.app_name == 'support' %}active{% endif %}">
+                        <span class="nav-icon">🎧</span>
+                        <span class="nav-label">Helpdesk Tickets</span>
+                    </a>
+                    <a href="{% url 'reports:index' %}" class="nav-item {% if request.resolver_match.app_name == 'reports' %}active{% endif %}">
+                        <span class="nav-icon">📑</span>
+                        <span class="nav-label">Reports Center</span>
+                    </a>
+                    <a href="{% url 'reports:executive_analytics' %}" class="nav-item {% if request.path == '/reports/executive-analytics/' %}active{% endif %}">
+                        <span class="nav-icon">📊</span>
+                        <span class="nav-label">Executive Analytics</span>
+                    </a>
+
+                    <div class="nav-section-title">SYSTEM</div>
+                    <a href="{% url 'organization:company_list' %}" class="nav-item {% if request.resolver_match.app_name == 'organization' %}active{% endif %}">
+                        <span class="nav-icon">⚙️</span>
+                        <span class="nav-label">Organization</span>
+                    </a>
+                    <a href="{% url 'accounts:user_list' %}" class="nav-item {% if request.resolver_match.app_name == 'accounts' and 'profile' not in request.path %}active{% endif %}">
+                        <span class="nav-icon">🔐</span>
+                        <span class="nav-label">Users & Security</span>
+                    </a>
+                    <a href="{% url 'audit:audit_list' %}" class="nav-item {% if request.resolver_match.app_name == 'audit' %}active{% endif %}">
+                        <span class="nav-icon">📜</span>
+                        <span class="nav-label">Audit Trail</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="user-pill">
+                    <div class="user-avatar-sm">{{ request.user.first_name|default:request.user.username|slice:":1"|upper }}</div>
+                     <div class="user-info-sm">
+                         <span class="user-name-sm">{{ request.user.get_full_name|default:request.user.username }}</span>
+                         <span class="user-role-sm">{{ request.user.role.name|default:"User"|title }}</span>
+                     </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Wrapper -->
+        <div class="nexus-main-wrapper">
+            <!-- Header Bar -->
+            <header class="nexus-header">
+                <div class="header-left">
+                    <button class="menu-toggle-btn" id="sidebarToggle" aria-label="Toggle Sidebar">
+                        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
+                    </button>
+                    <div class="header-breadcrumbs">
+                        {% block breadcrumbs %}
+                        <span class="breadcrumb-item"><a href="{% url 'dashboards:main_dashboard' %}">Nexus</a></span>
+                        <span class="breadcrumb-separator">/</span>
+                        <span class="breadcrumb-item active">{% block page_title %}Dashboard{% endblock %}</span>
+                        {% endblock %}
+                    </div>
+                </div>
+
+                <div class="header-right">
+                    <!-- Notifications Button -->
+                    <div class="header-action-item">
+                        <a href="{% url 'notifications:notification_list' %}" class="header-icon-btn position-relative" title="Notifications">
+                            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
+                                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                            </svg>
+                             {% if unread_notifications_count > 0 %}
+                             <span class="notification-badge-dot">{{ unread_notifications_count }}</span>
+                             {% endif %}
+                        </a>
+                    </div>
+
+                    <!-- Theme Toggle -->
+                    <div class="header-action-item">
+                        <button class="header-icon-btn" id="themeToggleBtn" title="Toggle Light/Dark Theme">
+                            🌙
+                        </button>
+                    </div>
+
+                    <!-- User Profile Dropdown -->
+                    <div class="user-menu-dropdown">
+                        <button class="user-menu-btn" id="userMenuBtn">
+                            <span class="avatar-circle">{{ request.user.first_name|default:request.user.username|slice:":1"|upper }}</span>
+                            <span class="user-display-name">{{ request.user.username }}</span>
+                            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </button>
+                        <div class="user-dropdown-pane" id="userDropdownPane">
+                            <div class="dropdown-header">
+                                <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+                                <small>{{ request.user.email }}</small>
+                            </div>
+                            <div class="dropdown-divider"></div>
+                            <a href="{% url 'accounts:profile' %}" class="dropdown-item">👤 My Profile</a>
+                            <a href="{% url 'expenses:my_expenses' %}" class="dropdown-item">🧾 My Expenses</a>
+                            <a href="{% url 'leave_management:my_leaves' %}" class="dropdown-item">🌴 My Leaves</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="{% url 'accounts:logout' %}" class="dropdown-item text-danger">🚪 Sign Out</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Content Canvas -->
+            <main class="nexus-main-content">
+                <!-- Global Flash Messages -->
+                {% if messages %}
+                <div class="messages-container">
+                    {% for message in messages %}
+                    <div class="nexus-alert alert-{{ message.tags|default:'info' }}">
+                        <div class="alert-icon">
+                            {% if message.tags == 'success' %}✓{% elif message.tags == 'error' or message.tags == 'danger' %}✕{% elif message.tags == 'warning' %}⚠{% else %}ℹ{% endif %}
+                        </div>
+                        <div class="alert-content">{{ message }}</div>
+                        <button type="button" class="alert-close" onclick="this.parentElement.remove();">×</button>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% block content %}{% endblock %}
+            </main>
+
+            <!-- Footer -->
+            <footer class="nexus-footer">
+                <div class="footer-left">
+                    <span>&copy; 2026 <strong>Nexus ERP Suite</strong> &mdash; Production Enterprise Edition.</span>
+                </div>
+                <div class="footer-right">
+                    <span>System Status: <span class="badge-status-online">● Operational</span></span>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Nexus Vanilla JS Bundle -->
+    <script src="/static/js/nexus-core.js"></script>
+    <script src="/static/js/nexus-charts.js"></script>
+    <script src="/static/js/nexus-tables.js"></script>
+    <script src="/static/js/nexus-forms.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

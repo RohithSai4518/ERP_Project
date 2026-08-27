@@ -1,0 +1,51 @@
+<!-- Global Header Component -->
+<header class="navbar">
+  <div class="nav-left">
+    <button class="menu-toggle" id="sidebarToggle" aria-label="Toggle Navigation Sidebar">
+      <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+    </button>
+    <a href="/" class="brand-link">
+      <span class="brand-icon">⚡</span>
+      <span class="brand-text">NEXUS<strong>ERP</strong></span>
+    </a>
+  </div>
+
+  <div class="nav-search">
+    <form action="/search/" method="GET" class="search-form">
+      <input type="text" name="q" placeholder="Global search SKUs, orders, invoices, staff... (Ctrl + K)" autocomplete="off" />
+      <span class="search-shortcut">⌘K</span>
+    </form>
+  </div>
+
+  <div class="nav-right">
+    <div class="dropdown notifications-dropdown">
+      <a href="/notifications/" class="nav-icon-btn" aria-label="View In-App Notifications">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+        </svg>
+        <span class="badge badge-dot"></span>
+      </a>
+    </div>
+
+    <div class="dropdown user-dropdown">
+      <button class="user-btn" aria-haspopup="true" aria-expanded="false">
+        <div class="user-avatar">{{ request.user.first_name|default:request.user.username|slice:":1"|upper }}</div>
+        <span class="user-name">{{ request.user.get_full_name|default:request.user.username }}</span>
+      </button>
+      <div class="dropdown-menu dropdown-menu-right">
+        <div class="dropdown-header">
+          <strong>{{ request.user.username }}</strong>
+          <small>{{ request.user.email }}</small>
+        </div>
+        <div class="dropdown-divider"></div>
+        <a href="/accounts/profile/" class="dropdown-item">👤 My Profile</a>
+        <a href="/expenses/my/" class="dropdown-item">🧾 My Expenses</a>
+        <a href="/attendance/my/" class="dropdown-item">⏱ Punch Clock</a>
+        <div class="dropdown-divider"></div>
+        <a href="/accounts/logout/" class="dropdown-item text-danger">🚪 Sign Out</a>
+      </div>
+    </div>
+  </div>
+</header>

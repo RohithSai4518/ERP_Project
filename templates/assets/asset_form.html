@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Register Asset{% endblock %}
+{% block page_title %}New Capital Asset{% endblock %}
+
+{% block content %}
+<div class="asset-form-container" style="max-width: 900px; margin: 0 auto;">
+    <div class="nexus-card">
+        <div class="card-header">
+            <h3 class="card-title">💻 Register Fixed Capital Asset</h3>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 1rem; color: var(--nexus-primary);">1. Asset Identification</h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div>
+                        <label class="form-label">Asset Tag Code</label>
+                        {{ form.asset_code }}
+                    </div>
+                    <div>
+                        <label class="form-label">Asset Name *</label>
+                        {{ form.name }}
+                    </div>
+                    <div>
+                        <label class="form-label">Asset Category *</label>
+                        {{ form.category }}
+                    </div>
+                    <div>
+                        <label class="form-label">Serial Number</label>
+                        {{ form.serial_number }}
+                    </div>
+                    <div>
+                        <label class="form-label">Model Number</label>
+                        {{ form.model_number }}
+                    </div>
+                    <div>
+                        <label class="form-label">Manufacturer</label>
+                        {{ form.manufacturer }}
+                    </div>
+                </div>
+
+                <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 1rem; color: var(--nexus-primary);">2. Acquisition & Valuation</h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div>
+                        <label class="form-label">Purchase Date *</label>
+                        {{ form.purchase_date }}
+                    </div>
+                    <div>
+                        <label class="form-label">Purchase Cost ($) *</label>
+                        {{ form.purchase_cost }}
+                    </div>
+                    <div>
+                        <label class="form-label">Salvage Value ($)</label>
+                        {{ form.salvage_value }}
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+                    <a href="{% url 'assets:asset_list' %}" class="nexus-btn btn-outline">Cancel</a>
+                    <button type="submit" class="nexus-btn btn-primary">Register Asset</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

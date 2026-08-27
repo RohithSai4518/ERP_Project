@@ -1,0 +1,96 @@
+<!-- Global Sidebar Navigation Component -->
+<aside class="sidebar" id="mainSidebar">
+  <div class="sidebar-nav">
+    <div class="sidebar-group">
+      <div class="sidebar-label">Executive Core</div>
+      <a href="/" class="nav-item {% if request.path == '/' %}active{% endif %}">
+        <span class="nav-icon">📊</span>
+        <span>Executive Dashboard</span>
+      </a>
+      <a href="/reports/" class="nav-item {% if '/reports/' in request.path %}active{% endif %}">
+        <span class="nav-icon">📈</span>
+        <span>Financial Reports</span>
+      </a>
+    </div>
+
+    <div class="sidebar-group">
+      <div class="sidebar-label">Human Capital</div>
+      <a href="/employees/" class="nav-item {% if '/employees/' in request.path %}active{% endif %}">
+        <span class="nav-icon">👥</span>
+        <span>Employees & Staff</span>
+      </a>
+      <a href="/attendance/" class="nav-item {% if '/attendance/' in request.path %}active{% endif %}">
+        <span class="nav-icon">⏱</span>
+        <span>Attendance & Shifts</span>
+      </a>
+      <a href="/leaves/" class="nav-item {% if '/leaves/' in request.path %}active{% endif %}">
+        <span class="nav-icon">🏖</span>
+        <span>Leave Management</span>
+      </a>
+      <a href="/payroll/" class="nav-item {% if '/payroll/' in request.path %}active{% endif %}">
+        <span class="nav-icon">💰</span>
+        <span>Payroll & Taxes</span>
+      </a>
+    </div>
+
+    <div class="sidebar-group">
+      <div class="sidebar-label">Commerce & Logistics</div>
+      <a href="/crm/" class="nav-item {% if '/crm/' in request.path %}active{% endif %}">
+        <span class="nav-icon">🎯</span>
+        <span>CRM & Pipeline</span>
+      </a>
+      <a href="/products/" class="nav-item {% if '/products/' in request.path %}active{% endif %}">
+        <span class="nav-icon">📦</span>
+        <span>Product Catalog</span>
+      </a>
+      <a href="/inventory/" class="nav-item {% if '/inventory/' in request.path %}active{% endif %}">
+        <span class="nav-icon">🏢</span>
+        <span>Warehouses & Stock</span>
+      </a>
+      <a href="/procurement/" class="nav-item {% if '/procurement/' in request.path %}active{% endif %}">
+        <span class="nav-icon">🛒</span>
+        <span>Procurement (P2P)</span>
+      </a>
+      <a href="/sales/" class="nav-item {% if '/sales/' in request.path %}active{% endif %}">
+        <span class="nav-icon">💳</span>
+        <span>Sales Orders (O2C)</span>
+      </a>
+    </div>
+
+    <div class="sidebar-group">
+      <div class="sidebar-label">Finance & Operations</div>
+      <a href="/accounting/" class="nav-item {% if '/accounting/' in request.path %}active{% endif %}">
+        <span class="nav-icon">⚖️</span>
+        <span>General Ledger</span>
+      </a>
+      <a href="/projects/" class="nav-item {% if '/projects/' in request.path %}active{% endif %}">
+        <span class="nav-icon">🚀</span>
+        <span>Project Sprints</span>
+      </a>
+      <a href="/assets/" class="nav-item {% if '/assets/' in request.path %}active{% endif %}">
+        <span class="nav-icon">🖥</span>
+        <span>Capital Assets</span>
+      </a>
+      <a href="/expenses/" class="nav-item {% if '/expenses/' in request.path %}active{% endif %}">
+        <span class="nav-icon">🧾</span>
+        <span>Expense Claims</span>
+      </a>
+      <a href="/support/" class="nav-item {% if '/support/' in request.path %}active{% endif %}">
+        <span class="nav-icon">🎧</span>
+        <span>Support Helpdesk</span>
+      </a>
+    </div>
+
+    <div class="sidebar-group">
+      <div class="sidebar-label">Platform Governance</div>
+      <a href="/audit/" class="nav-item {% if '/audit/' in request.path %}active{% endif %}">
+        <span class="nav-icon">🛡</span>
+        <span>Audit Trail & SOX</span>
+      </a>
+      <a href="/api/v1/" class="nav-item" target="_blank">
+        <span class="nav-icon">⚡</span>
+        <span>REST API v1</span>
+      </a>
+    </div>
+  </div>
+</aside>

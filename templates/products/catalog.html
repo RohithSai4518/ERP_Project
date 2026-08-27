@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% load erp_tags %}
+
+{% block title %}Product Catalog{% endblock %}
+{% block page_title %}Master Product Catalog{% endblock %}
+
+{% block content %}
+<div class="products-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">Products, Items & Service Offerings</h2>
+            <p style="color: var(--nexus-text-muted); font-size: 0.85rem;">Total Catalog Items: <strong>{{ total_products }}</strong></p>
+        </div>
+        <div style="display: flex; gap: 0.75rem;">
+            <a href="{% url 'inventory:stock_list' %}" class="nexus-btn btn-outline">🏬 Stock Levels</a>
+            <a href="{% url 'products:product_create' %}" class="nexus-btn btn-primary">+ Add New Product</a>
+        </div>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="nexus-card" style="padding: 1rem; margin-bottom: 1.25rem;">
+        <form method="get" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Search SKU, name, barcode..." class="form-control" style="max-width: 320px;">
+            <select name="category" class="form-select" style="max-width: 220px;">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                <option value="{{ cat.id }}" {% if request.GET.category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="nexus-btn btn-secondary">Filter</button>
+        </form>
+    </div>
+
+    <div class="nexus-table-container">
+        <table class="nexus-table">
+            <thead>
+                <tr>
+                    <th>SKU</th>
+                    <th>Product Name</th>
+                    <th>Category</th>
+                    <th>UOM</th>
+                    <th>Cost Price</th>
+                    <th>Selling Price</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in products %}
+                <tr>
+                    <td><code>{{ p.sku }}</code></td>
+                    <td>
+                        <a href="{% url 'products:product_detail' p.pk %}" style="font-weight: 600;">
+                            {{ p.name }}
+                        </a>
+                    </td>
+                    <td>{{ p.category.name|default:"General" }}</td>
+                    <td>{{ p.uom.symbol|default:"pcs" }}</td>
+                    <td>{{ p.cost_price|currency }}</td>
+                    <td style="color: var(--nexus-primary); font-weight: bold;">{{ p.selling_price|currency }}</td>
+                    <td>
+                        {% if p.status == 'active' %}
+                        <span class="badge-status active">Active</span>
+                        {% else %}
+                        <span class="badge-status void">{{ p.get_status_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'products:product_detail' p.pk %}" class="nexus-btn btn-outline btn-sm">View Item</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" style="text-align: center; padding: 2rem; color: var(--nexus-text-muted);">No products found in catalog.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

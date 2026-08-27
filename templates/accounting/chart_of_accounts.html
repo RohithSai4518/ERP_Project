@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+{% load erp_tags %}
+
+{% block title %}Chart of Accounts{% endblock %}
+{% block page_title %}Chart of Accounts (COA){% endblock %}
+
+{% block content %}
+<div class="coa-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">Enterprise Chart of Accounts (COA)</h2>
+            <p style="color: var(--nexus-text-muted); font-size: 0.85rem;">Master financial ledger structure organized by Assets, Liabilities, Equity, Revenue, and Expenses.</p>
+        </div>
+        <div style="display: flex; gap: 0.75rem;">
+            <a href="{% url 'accounting:trial_balance' %}" class="nexus-btn btn-outline">⚖️ Trial Balance</a>
+            <a href="{% url 'accounting:balance_sheet' %}" class="nexus-btn btn-outline">📈 Balance Sheet</a>
+            <a href="{% url 'accounting:income_statement' %}" class="nexus-btn btn-outline">💵 P&amp;L Statement</a>
+        </div>
+    </div>
+
+    <!-- Grouped COA Tables -->
+    <div class="nexus-card" style="margin-bottom: 1.5rem;">
+        <div class="card-header">
+            <h3 class="card-title">1. Assets (1000 - 1999)</h3>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            <table class="nexus-table">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Account Name</th>
+                        <th>Subtype</th>
+                        <th>Total Debit</th>
+                        <th>Total Credit</th>
+                        <th>Net Balance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for acct in assets %}
+                    <tr>
+                        <td><code>{{ acct.code }}</code></td>
+                        <td><strong>{{ acct.name }}</strong></td>
+                        <td>{{ acct.get_subtype_display }}</td>
+                        <td>{{ acct.balance_debit|currency }}</td>
+                        <td>{{ acct.balance_credit|currency }}</td>
+                        <td><strong style="color: var(--nexus-primary);">{{ acct.net_balance|currency }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="nexus-card" style="margin-bottom: 1.5rem;">
+        <div class="card-header">
+            <h3 class="card-title">2. Liabilities (2000 - 2999)</h3>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            <table class="nexus-table">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Account Name</th>
+                        <th>Subtype</th>
+                        <th>Total Debit</th>
+                        <th>Total Credit</th>
+                        <th>Net Balance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for acct in liabilities %}
+                    <tr>
+                        <td><code>{{ acct.code }}</code></td>
+                        <td><strong>{{ acct.name }}</strong></td>
+                        <td>{{ acct.get_subtype_display }}</td>
+                        <td>{{ acct.balance_debit|currency }}</td>
+                        <td>{{ acct.balance_credit|currency }}</td>
+                        <td><strong style="color: var(--nexus-danger);">{{ acct.net_balance|currency }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="nexus-card" style="margin-bottom: 1.5rem;">
+        <div class="card-header">
+            <h3 class="card-title">3. Equity & Capital (3000 - 3999)</h3>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            <table class="nexus-table">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Account Name</th>
+                        <th>Subtype</th>
+                        <th>Net Balance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for acct in equity %}
+                    <tr>
+                        <td><code>{{ acct.code }}</code></td>
+                        <td><strong>{{ acct.name }}</strong></td>
+                        <td>{{ acct.get_subtype_display }}</td>
+                        <td><strong>{{ acct.net_balance|currency }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="nexus-card" style="margin-bottom: 1.5rem;">
+        <div class="card-header">
+            <h3 class="card-title">4. Revenue (4000 - 4999) & 5. Expenses (5000 - 6999)</h3>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            <table class="nexus-table">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Account Name</th>
+                        <th>Type / Subtype</th>
+                        <th>Net Balance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for acct in revenue %}
+                    <tr>
+                        <td><code>{{ acct.code }}</code></td>
+                        <td><strong>{{ acct.name }}</strong></td>
+                        <td>Revenue / {{ acct.get_subtype_display }}</td>
+                        <td><strong style="color: var(--nexus-success);">{{ acct.net_balance|currency }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                    {% for acct in expenses %}
+                    <tr>
+                        <td><code>{{ acct.code }}</code></td>
+                        <td><strong>{{ acct.name }}</strong></td>
+                        <td>Expense / {{ acct.get_subtype_display }}</td>
+                        <td><strong>{{ acct.net_balance|currency }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

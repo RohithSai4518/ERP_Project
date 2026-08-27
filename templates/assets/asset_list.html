@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load erp_tags %}
+
+{% block title %}Fixed Assets Register{% endblock %}
+{% block page_title %}Fixed Assets Register{% endblock %}
+
+{% block content %}
+<div class="assets-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">Fixed Capital Assets Registry</h2>
+            <p style="color: var(--nexus-text-muted); font-size: 0.85rem;">Total Assets: <strong>{{ total_assets }}</strong> &bull; Total Book Value: <strong style="color: var(--nexus-primary);">{{ total_value|currency }}</strong></p>
+        </div>
+        <a href="{% url 'assets:asset_create' %}" class="nexus-btn btn-primary">+ Register Asset</a>
+    </div>
+
+    <!-- Search & Filters -->
+    <div class="nexus-card" style="padding: 1rem; margin-bottom: 1.25rem;">
+        <form method="get" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Search asset code, name, serial..." class="form-control" style="max-width: 320px;">
+            <select name="category" class="form-select" style="max-width: 200px;">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                <option value="{{ cat.id }}" {% if request.GET.category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="nexus-btn btn-secondary">Filter</button>
+        </form>
+    </div>
+
+    <div class="nexus-table-container">
+        <table class="nexus-table">
+            <thead>
+                <tr>
+                    <th>Asset Tag #</th>
+                    <th>Asset Name</th>
+                    <th>Category</th>
+                    <th>Acquisition Date</th>
+                    <th>Purchase Cost</th>
+                    <th>Current Book Value</th>
+                    <th>Assigned Employee</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in assets %}
+                <tr>
+                    <td><code>{{ a.asset_code }}</code></td>
+                    <td>
+                        <a href="{% url 'assets:asset_detail' a.pk %}" style="font-weight: 600;">
+                            {{ a.name }}
+                        </a>
+                    </td>
+                    <td>{{ a.category.name }}</td>
+                    <td>{{ a.purchase_date|date:"M d, Y" }}</td>
+                    <td>{{ a.purchase_cost|currency }}</td>
+                    <td style="color: var(--nexus-primary); font-weight: bold;">{{ a.current_book_value|currency }}</td>
+                    <td>{{ a.assigned_to.get_full_name|default:"In Storage" }}</td>
+                    <td>
+                        {% if a.status == 'assigned' %}
+                        <span class="badge-status active">Assigned</span>
+                        {% elif a.status == 'in_storage' %}
+                        <span class="badge-status draft">In Storage</span>
+                        {% else %}
+                        <span class="badge-status void">{{ a.get_status_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'assets:asset_detail' a.pk %}" class="nexus-btn btn-outline btn-sm">Inspect Asset</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" style="text-align: center; padding: 2rem; color: var(--nexus-text-muted);">No assets registered.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

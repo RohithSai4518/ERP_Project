@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Project{% endblock %}
+{% block page_title %}New Project{% endblock %}
+
+{% block content %}
+<div class="project-form-container" style="max-width: 800px; margin: 0 auto;">
+    <div class="nexus-card">
+        <div class="card-header">
+            <h3 class="card-title">🚀 Create New Project Initiative</h3>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem;">
+                    <div>
+                        <label class="form-label">Project Name *</label>
+                        {{ form.name }}
+                    </div>
+                    <div>
+                        <label class="form-label">Customer / Client</label>
+                        {{ form.customer }}
+                    </div>
+                    <div>
+                        <label class="form-label">Category</label>
+                        {{ form.category }}
+                    </div>
+                    <div>
+                        <label class="form-label">Budget ($)</label>
+                        {{ form.budget }}
+                    </div>
+                    <div>
+                        <label class="form-label">Start Date</label>
+                        {{ form.start_date }}
+                    </div>
+                    <div>
+                        <label class="form-label">Target Completion Date</label>
+                        {{ form.target_end_date }}
+                    </div>
+                    <div>
+                        <label class="form-label">Priority</label>
+                        {{ form.priority }}
+                    </div>
+                    <div>
+                        <label class="form-label">Status</label>
+                        {{ form.status }}
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <label class="form-label">Project Description & Scope</label>
+                    {{ form.description }}
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+                    <a href="{% url 'projects:project_list' %}" class="nexus-btn btn-outline">Cancel</a>
+                    <button type="submit" class="nexus-btn btn-primary">Create Project</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

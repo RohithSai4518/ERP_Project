@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load erp_tags %}
+
+{% block title %}Sales Orders{% endblock %}
+{% block page_title %}Sales Orders{% endblock %}
+
+{% block content %}
+<div class="so-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">Customer Sales Orders (Order-to-Cash)</h2>
+            <p style="color: var(--nexus-text-muted); font-size: 0.85rem;">Confirmed customer orders, warehouse dispatch, fulfillment, and invoicing.</p>
+        </div>
+        <a href="{% url 'sales:so_create' %}" class="nexus-btn btn-primary">+ Create Sales Order</a>
+    </div>
+
+    <!-- Search & Status Filter -->
+    <div class="nexus-card" style="padding: 1rem; margin-bottom: 1.25rem;">
+        <form method="get" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Search SO #, customer..." class="form-control" style="max-width: 320px;">
+            <select name="status" class="form-select" style="max-width: 200px;">
+                <option value="">All Statuses</option>
+                {% for code, label in statuses %}
+                <option value="{{ code }}" {% if request.GET.status == code %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="nexus-btn btn-secondary">Filter</button>
+        </form>
+    </div>
+
+    <div class="nexus-table-container">
+        <table class="nexus-table">
+            <thead>
+                <tr>
+                    <th>Order #</th>
+                    <th>Customer</th>
+                    <th>Origin Hub</th>
+                    <th>Order Date</th>
+                    <th>Total Amount</th>
+                    <th>Status</th>
+                    <th>Sales Rep</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for so in sales_orders %}
+                <tr>
+                    <td><code>{{ so.so_number }}</code></td>
+                    <td><strong>{{ so.customer.name }}</strong></td>
+                    <td>{{ so.warehouse.name }}</td>
+                    <td>{{ so.order_date|date:"M d, Y" }}</td>
+                    <td style="color: var(--nexus-primary); font-weight: bold;">{{ so.total_amount|currency }}</td>
+                    <td>
+                        {% if so.status == 'delivered' or so.status == 'invoiced' %}
+                        <span class="badge-status active">{{ so.get_status_display }}</span>
+                        {% elif so.status == 'shipped' or so.status == 'processing' %}
+                        <span class="badge-status pending">{{ so.get_status_display }}</span>
+                        {% else %}
+                        <span class="badge-status draft">{{ so.get_status_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ so.sales_rep.username|default:"Admin" }}</td>
+                    <td>
+                        <a href="{% url 'sales:so_detail' so.pk %}" class="nexus-btn btn-outline btn-sm">Inspect Order</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" style="text-align: center; padding: 2rem; color: var(--nexus-text-muted);">No sales orders found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

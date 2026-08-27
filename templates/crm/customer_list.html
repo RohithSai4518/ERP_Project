@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}Customer Directory{% endblock %}
+{% block page_title %}Customer Relationship Management{% endblock %}
+
+{% block content %}
+<div class="crm-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">Customer & Client Directory</h2>
+            <p style="color: var(--nexus-text-muted); font-size: 0.85rem;">Total Accounts: <strong>{{ total_customers }}</strong></p>
+        </div>
+        <div style="display: flex; gap: 0.75rem;">
+            <a href="{% url 'crm:opportunity_kanban' %}" class="nexus-btn btn-outline">🎯 Sales Pipeline Kanban</a>
+            <a href="{% url 'crm:customer_create' %}" class="nexus-btn btn-primary">+ Add New Customer</a>
+        </div>
+    </div>
+
+    <!-- Search & Filters -->
+    <div class="nexus-card" style="padding: 1rem; margin-bottom: 1.25rem;">
+        <form method="get" style="display: flex; gap: 1rem;">
+            <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Search customer ID, name, email, phone..." class="form-control" style="max-width: 350px;">
+            <button type="submit" class="nexus-btn btn-secondary">Filter</button>
+        </form>
+    </div>
+
+    <div class="nexus-table-container">
+        <table class="nexus-table">
+            <thead>
+                <tr>
+                    <th>Customer Code</th>
+                    <th>Company / Customer Name</th>
+                    <th>Category</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>City / Country</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in customers %}
+                <tr>
+                    <td><code>{{ c.customer_code }}</code></td>
+                    <td>
+                        <a href="{% url 'crm:customer_detail' c.pk %}" style="font-weight: 600;">
+                            {{ c.name }}
+                        </a>
+                    </td>
+                    <td>{{ c.category.name|default:"Enterprise" }}</td>
+                    <td>{{ c.email }}</td>
+                    <td>{{ c.phone }}</td>
+                    <td>{{ c.city }}, {{ c.country }}</td>
+                    <td>
+                        {% if c.is_active %}
+                        <span class="badge-status active">Active</span>
+                        {% else %}
+                        <span class="badge-status void">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'crm:customer_detail' c.pk %}" class="nexus-btn btn-outline btn-sm">Customer 360&deg;</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" style="text-align: center; padding: 2rem; color: var(--nexus-text-muted);">No customers found matching query.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

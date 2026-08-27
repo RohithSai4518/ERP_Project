@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}System Audit Logs{% endblock %}
+{% block page_title %}Security Audit Trail{% endblock %}
+
+{% block content %}
+<div class="audit-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">Security Audit Trail &amp; Change Logs</h2>
+            <p style="color: var(--nexus-text-muted); font-size: 0.85rem;">Immutable audit log capturing user actors, IP addresses, entity mutations, and JSON diffs.</p>
+        </div>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="nexus-card" style="padding: 1rem; margin-bottom: 1.25rem;">
+        <form method="get" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Search actor, model, object repr..." class="form-control" style="max-width: 320px;">
+            <select name="action" class="form-select" style="max-width: 180px;">
+                <option value="">All Actions</option>
+                <option value="create" {% if request.GET.action == 'create' %}selected{% endif %}>Create</option>
+                <option value="update" {% if request.GET.action == 'update' %}selected{% endif %}>Update</option>
+                <option value="delete" {% if request.GET.action == 'delete' %}selected{% endif %}>Delete</option>
+            </select>
+            <button type="submit" class="nexus-btn btn-secondary">Filter</button>
+        </form>
+    </div>
+
+    <div class="nexus-table-container">
+        <table class="nexus-table">
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Actor</th>
+                    <th>Action</th>
+                    <th>Entity Model</th>
+                    <th>Object Represented</th>
+                    <th>IP Address</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td>{{ log.created_at|date:"M d, Y H:i:s" }}</td>
+                    <td>
+                        <strong>{{ log.actor.username|default:"System Engine" }}</strong>
+                    </td>
+                    <td>
+                        {% if log.action == 'create' %}
+                        <span class="badge-status active">CREATE</span>
+                        {% elif log.action == 'update' %}
+                        <span class="badge-status pending">UPDATE</span>
+                        {% elif log.action == 'delete' %}
+                        <span class="badge-status void">DELETE</span>
+                        {% else %}
+                        <span class="badge-status draft">{{ log.action|upper }}</span>
+                        {% endif %}
+                    </td>
+                    <td><code>{{ log.model_name }}</code></td>
+                    <td><strong>{{ log.object_repr }}</strong></td>
+                    <td><code>{{ log.ip_address|default:"127.0.0.1" }}</code></td>
+                    <td>
+                        <a href="{% url 'audit:log_detail' log.pk %}" class="nexus-btn btn-outline btn-sm">Inspect Diff</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 2rem; color: var(--nexus-text-muted);">No audit log records recorded.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+{% load erp_tags %}
+
+{% block title %}Invoice {{ invoice.invoice_number }}{% endblock %}
+{% block page_title %}Commercial Invoice{% endblock %}
+
+{% block content %}
+<div class="invoice-detail-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <a href="{% url 'sales:invoice_list' %}" class="nexus-btn btn-outline">&larr; Back to Invoices</a>
+        <div style="display: flex; gap: 0.5rem;">
+            {% if invoice.status != 'paid' %}
+            <button class="nexus-btn btn-success" onclick="document.getElementById('paymentModal').style.display='block';">
+                💰 Record Payment
+            </button>
+            {% endif %}
+            <button onclick="window.print();" class="nexus-btn btn-secondary">🖨️ Print Commercial Invoice</button>
+        </div>
+    </div>
+
+    <!-- Official Invoice Paper Card -->
+    <div class="nexus-card" style="padding: 2.5rem; margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem; border-bottom: 2px solid var(--nexus-border); padding-bottom: 1.5rem;">
+            <div>
+                <h1 style="font-size: 1.6rem; font-weight: 800; color: var(--nexus-primary);">{{ erp_company.name }}</h1>
+                <p style="font-size: 0.85rem; color: var(--nexus-text-muted);">{{ erp_company.address }}, {{ erp_company.city }}</p>
+                <div style="margin-top: 0.75rem; font-size: 1.1rem; font-weight: 700;">TAX INVOICE</div>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-size: 1.3rem; font-weight: 800;">{{ invoice.invoice_number }}</div>
+                <div style="font-size: 0.85rem; color: var(--nexus-text-muted);">Invoice Date: {{ invoice.invoice_date|date:"M d, Y" }}</div>
+                <div style="font-size: 0.85rem; color: var(--nexus-text-muted);">Due Date: {{ invoice.due_date|date:"M d, Y" }}</div>
+                <div style="margin-top: 0.5rem;"><span class="badge-status active">{{ invoice.get_status_display }}</span></div>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+            <div>
+                <h4 style="font-size: 0.8rem; text-transform: uppercase; color: var(--nexus-text-muted); margin-bottom: 0.5rem;">Billed To (Customer):</h4>
+                <div style="font-weight: 700; font-size: 1.1rem;">{{ invoice.customer.name }}</div>
+                <div>{{ invoice.customer.email }}</div>
+                <div>{{ invoice.customer.phone }}</div>
+            </div>
+            <div>
+                <h4 style="font-size: 0.8rem; text-transform: uppercase; color: var(--nexus-text-muted); margin-bottom: 0.5rem;">Payment Terms & Reference:</h4>
+                <div>Payment Terms: {{ invoice.payment_terms_days }} Days</div>
+                <div>Sales Order: <code>{{ invoice.sales_order.so_number|default:"Direct Invoice" }}</code></div>
+            </div>
+        </div>
+
+        <!-- Invoiced Items -->
+        <table class="nexus-table" style="margin-bottom: 1.5rem;">
+            <thead>
+                <tr>
+                    <th>Product SKU</th>
+                    <th>Description</th>
+                    <th>Qty</th>
+                    <th>Unit Price</th>
+                    <th style="text-align: right;">Total Price</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td><code>{{ item.product.sku }}</code></td>
+                    <td><strong>{{ item.product.name }}</strong></td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ item.unit_price|currency }}</td>
+                    <td style="text-align: right; font-weight: bold;">{{ item.total_price|currency }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="4" style="text-align: right; font-weight: 600;">Subtotal:</td>
+                    <td style="text-align: right;">{{ invoice.subtotal|currency }}</td>
+                </tr>
+                <tr>
+                    <td colspan="4" style="text-align: right; font-weight: 600;">Tax Amount:</td>
+                    <td style="text-align: right;">{{ invoice.tax_amount|currency }}</td>
+                </tr>
+                <tr style="font-size: 1.1rem; font-weight: 800; background: var(--nexus-bg-muted);">
+                    <td colspan="4" style="text-align: right;">Total Billed:</td>
+                    <td style="text-align: right; color: var(--nexus-primary);">{{ invoice.total_amount|currency }}</td>
+                </tr>
+                <tr style="font-weight: bold; color: var(--nexus-success);">
+                    <td colspan="4" style="text-align: right;">Paid Amount:</td>
+                    <td style="text-align: right;">{{ invoice.paid_amount|currency }}</td>
+                </tr>
+                <tr style="font-size: 1.15rem; font-weight: 800; color: var(--nexus-danger);">
+                    <td colspan="4" style="text-align: right;">Balance Outstanding:</td>
+                    <td style="text-align: right;">{{ invoice.balance_due|currency }}</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <!-- Payments History -->
+        {% if payments %}
+        <div style="margin-top: 2rem; border-top: 1px solid var(--nexus-border); padding-top: 1.5rem;">
+            <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 0.75rem;">💰 Payment Receipts</h4>
+            <table class="nexus-table">
+                <thead>
+                    <tr>
+                        <th>Receipt #</th>
+                        <th>Date</th>
+                        <th>Method</th>
+                        <th>Reference</th>
+                        <th>Amount Paid</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in payments %}
+                    <tr>
+                        <td><code>{{ p.payment_number }}</code></td>
+                        <td>{{ p.payment_date|date:"M d, Y" }}</td>
+                        <td>{{ p.get_payment_method_display }}</td>
+                        <td>{{ p.transaction_reference|default:"—" }}</td>
+                        <td><strong style="color: var(--nexus-success);">{{ p.amount|currency }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Record Payment Modal -->
+    <div id="paymentModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: var(--nexus-bg-surface); max-width: 500px; margin: 5rem auto; border-radius: 12px; padding: 2rem; box-shadow: var(--nexus-shadow-xl);">
+            <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem;">💰 Record Payment for {{ invoice.invoice_number }}</h3>
+            <form method="post" action="{% url 'sales:record_payment' invoice.pk %}">
+                {% csrf_token %}
+                <div style="margin-bottom: 1rem;">
+                    <label class="form-label">Payment Amount ($) *</label>
+                    {{ payment_form.amount }}
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <label class="form-label">Payment Method *</label>
+                    {{ payment_form.payment_method }}
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <label class="form-label">Transaction Reference (Wire / Check #)</label>
+                    {{ payment_form.transaction_reference }}
+                </div>
+                <div style="margin-bottom: 1.5rem;">
+                    <label class="form-label">Notes</label>
+                    {{ payment_form.notes }}
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+                    <button type="button" class="nexus-btn btn-outline" onclick="document.getElementById('paymentModal').style.display='none';">Cancel</button>
+                    <button type="submit" class="nexus-btn btn-success">Confirm Payment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

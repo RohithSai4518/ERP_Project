@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Purchase Order{% endblock %}
+{% block page_title %}New Purchase Order{% endblock %}
+
+{% block content %}
+<div class="po-form-container" style="max-width: 800px; margin: 0 auto;">
+    <div class="nexus-card">
+        <div class="card-header">
+            <h3 class="card-title">📋 Create Purchase Order</h3>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem;">
+                    <div>
+                        <label class="form-label">Vendor Supplier *</label>
+                        {{ form.supplier }}
+                    </div>
+                    <div>
+                        <label class="form-label">Destination Warehouse (Receipt Hub) *</label>
+                        {{ form.destination_warehouse }}
+                    </div>
+                    <div>
+                        <label class="form-label">Order Date</label>
+                        {{ form.order_date }}
+                    </div>
+                    <div>
+                        <label class="form-label">Expected Delivery Date</label>
+                        {{ form.expected_delivery_date }}
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <label class="form-label">Order Notes & Shipping Instructions</label>
+                    {{ form.notes }}
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+                    <a href="{% url 'procurement:po_list' %}" class="nexus-btn btn-outline">Cancel</a>
+                    <button type="submit" class="nexus-btn btn-primary">Create Purchase Order</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

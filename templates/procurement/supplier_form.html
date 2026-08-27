@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if object %}Edit Supplier{% else %}Add New Supplier{% endif %}{% endblock %}
+{% block page_title %}Supplier Registration{% endblock %}
+
+{% block content %}
+<div class="supplier-form-container" style="max-width: 900px; margin: 0 auto;">
+    <div class="nexus-card">
+        <div class="card-header">
+            <h3 class="card-title">{% if object %}✏️ Edit Supplier: {{ object.name }}{% else %}➕ Register New Vendor Supplier{% endif %}</h3>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 1rem; color: var(--nexus-primary);">1. Vendor Details</h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div>
+                        <label class="form-label">Supplier Code</label>
+                        {{ form.supplier_code }}
+                    </div>
+                    <div>
+                        <label class="form-label">Category</label>
+                        {{ form.category }}
+                    </div>
+                    <div>
+                        <label class="form-label">Trade Name *</label>
+                        {{ form.name }}
+                    </div>
+                    <div>
+                        <label class="form-label">Legal Name</label>
+                        {{ form.legal_name }}
+                    </div>
+                    <div>
+                        <label class="form-label">Tax / VAT ID</label>
+                        {{ form.tax_identifier }}
+                    </div>
+                    <div>
+                        <label class="form-label">Currency</label>
+                        {{ form.currency }}
+                    </div>
+                </div>
+
+                <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 1rem; color: var(--nexus-primary);">2. Contact Information</h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div>
+                        <label class="form-label">Email</label>
+                        {{ form.email }}
+                    </div>
+                    <div>
+                        <label class="form-label">Phone</label>
+                        {{ form.phone }}
+                    </div>
+                    <div>
+                        <label class="form-label">Website</label>
+                        {{ form.website }}
+                    </div>
+                    <div>
+                        <label class="form-label">Payment Terms (Days)</label>
+                        {{ form.payment_terms_days }}
+                    </div>
+                    <div>
+                        <label class="form-label">Rating (0-5)</label>
+                        {{ form.rating_score }}
+                    </div>
+                    <div>
+                        <label class="form-label">Status</label>
+                        <div style="margin-top: 0.5rem;">
+                            {{ form.is_active }} Active
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+                    <a href="{% url 'procurement:supplier_list' %}" class="nexus-btn btn-outline">Cancel</a>
+                    <button type="submit" class="nexus-btn btn-primary">Save Supplier</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

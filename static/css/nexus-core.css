@@ -1,0 +1,152 @@
+/* ==========================================================================
+   NEXUS ERP DESIGN SYSTEM - CORE VARIABLES & RESET
+   ========================================================================== */
+
+:root {
+    /* Color Palette - Light Theme */
+    --nexus-primary: #1e40af;
+    --nexus-primary-hover: #1d4ed8;
+    --nexus-primary-light: #eff6ff;
+    --nexus-primary-dark: #1e3a8a;
+    
+    --nexus-secondary: #475569;
+    --nexus-secondary-hover: #334155;
+    --nexus-secondary-light: #f1f5f9;
+
+    --nexus-success: #16a34a;
+    --nexus-success-light: #dcfce7;
+    --nexus-success-dark: #15803d;
+
+    --nexus-warning: #d97706;
+    --nexus-warning-light: #fef3c7;
+    --nexus-warning-dark: #b45309;
+
+    --nexus-danger: #dc2626;
+    --nexus-danger-light: #fee2e2;
+    --nexus-danger-dark: #b91c1c;
+
+    --nexus-info: #0284c7;
+    --nexus-info-light: #e0f2fe;
+
+    /* Backgrounds & Surfaces */
+    --nexus-bg-app: #f8fafc;
+    --nexus-bg-surface: #ffffff;
+    --nexus-bg-sidebar: #0f172a;
+    --nexus-bg-sidebar-hover: #1e293b;
+    --nexus-bg-sidebar-active: #2563eb;
+    --nexus-bg-header: #ffffff;
+    --nexus-bg-muted: #f1f5f9;
+    --nexus-bg-hover: #f8fafc;
+
+    /* Typography & Text */
+    --nexus-font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --nexus-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    
+    --nexus-text-main: #0f172a;
+    --nexus-text-muted: #64748b;
+    --nexus-text-subtle: #94a3b8;
+    --nexus-text-inverse: #ffffff;
+    --nexus-text-sidebar: #cbd5e1;
+    --nexus-text-sidebar-active: #ffffff;
+
+    /* Borders & Dividers */
+    --nexus-border: #e2e8f0;
+    --nexus-border-light: #f1f5f9;
+    --nexus-border-dark: #cbd5e1;
+    --nexus-border-focus: #3b82f6;
+
+    /* Shadows & Elevation */
+    --nexus-shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --nexus-shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+    --nexus-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+    --nexus-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+    --nexus-shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+
+    /* Dimensions */
+    --nexus-sidebar-width: 260px;
+    --nexus-header-height: 64px;
+    --nexus-footer-height: 48px;
+    --nexus-radius-sm: 4px;
+    --nexus-radius-md: 6px;
+    --nexus-radius-lg: 10px;
+    --nexus-radius-xl: 14px;
+    --nexus-radius-full: 9999px;
+
+    /* Transitions */
+    --nexus-transition-fast: 0.15s ease;
+    --nexus-transition-normal: 0.25s ease;
+}
+
+/* Dark Theme Overrides */
+[data-theme="dark"] {
+    --nexus-bg-app: #090d16;
+    --nexus-bg-surface: #111827;
+    --nexus-bg-header: #111827;
+    --nexus-bg-muted: #1f2937;
+    --nexus-bg-hover: #1f2937;
+
+    --nexus-text-main: #f9fafb;
+    --nexus-text-muted: #9ca3af;
+    --nexus-text-subtle: #6b7280;
+
+    --nexus-border: #1f2937;
+    --nexus-border-light: #374151;
+    --nexus-border-dark: #4b5563;
+
+    --nexus-shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.4);
+    --nexus-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+    --nexus-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.6);
+}
+
+/* CSS Reset */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+}
+
+body.nexus-body {
+    font-family: var(--nexus-font-sans);
+    background-color: var(--nexus-bg-app);
+    color: var(--nexus-text-main);
+    overflow-x: hidden;
+    min-height: 100vh;
+}
+
+a {
+    color: var(--nexus-primary);
+    text-decoration: none;
+    transition: color var(--nexus-transition-fast);
+}
+
+a:hover {
+    color: var(--nexus-primary-hover);
+}
+
+img, svg {
+    display: inline-block;
+    vertical-align: middle;
+}
+
+input, button, select, textarea {
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+}
+
+button {
+    cursor: pointer;
+    background: none;
+    border: none;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+}

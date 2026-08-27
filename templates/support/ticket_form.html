@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Support Ticket{% endblock %}
+{% block page_title %}New Support Ticket{% endblock %}
+
+{% block content %}
+<div class="ticket-form-container" style="max-width: 800px; margin: 0 auto;">
+    <div class="nexus-card">
+        <div class="card-header">
+            <h3 class="card-title">🎧 Open Support Ticket</h3>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem;">
+                    <div>
+                        <label class="form-label">Customer Account</label>
+                        {{ form.customer }}
+                    </div>
+                    <div>
+                        <label class="form-label">Contact Name *</label>
+                        {{ form.contact_name }}
+                    </div>
+                    <div>
+                        <label class="form-label">Contact Email *</label>
+                        {{ form.contact_email }}
+                    </div>
+                    <div>
+                        <label class="form-label">Contact Phone</label>
+                        {{ form.contact_phone }}
+                    </div>
+                    <div>
+                        <label class="form-label">Issue Category *</label>
+                        {{ form.category }}
+                    </div>
+                    <div>
+                        <label class="form-label">Priority Level *</label>
+                        {{ form.priority }}
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 1.25rem;">
+                    <label class="form-label">Subject / Issue Summary *</label>
+                    {{ form.subject }}
+                </div>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <label class="form-label">Detailed Problem Description *</label>
+                    {{ form.description }}
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+                    <a href="{% url 'support:ticket_list' %}" class="nexus-btn btn-outline">Cancel</a>
+                    <button type="submit" class="nexus-btn btn-primary">Create Support Ticket</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

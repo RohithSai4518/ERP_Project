@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load erp_tags %}
+
+{% block title %}Inventory Valuation Report{% endblock %}
+{% block page_title %}Inventory Valuation{% endblock %}
+
+{% block content %}
+<div class="inventory-valuation-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">Stock Valuation Report</h2>
+            <p style="color: var(--nexus-text-muted); font-size: 0.85rem;">Total Capital in Inventory: <strong style="color: var(--nexus-primary);">{{ report.total_valuation|currency }}</strong></p>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+            <a href="{% url 'reports:inventory_valuation' %}?export=csv" class="nexus-btn btn-primary">📥 Export CSV Spreadsheet</a>
+            <button onclick="window.print();" class="nexus-btn btn-secondary">🖨️ Print Report</button>
+        </div>
+    </div>
+
+    <div class="nexus-table-container">
+        <table class="nexus-table">
+            <thead>
+                <tr>
+                    <th>SKU</th>
+                    <th>Product Name</th>
+                    <th>Category</th>
+                    <th>Warehouse Hub</th>
+                    <th>Quantity on Hand</th>
+                    <th>Unit Cost</th>
+                    <th style="text-align: right;">Total Valuation</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for line in report.lines %}
+                <tr>
+                    <td><code>{{ line.sku }}</code></td>
+                    <td><strong>{{ line.name }}</strong></td>
+                    <td>{{ line.category }}</td>
+                    <td>{{ line.warehouse }}</td>
+                    <td><strong>{{ line.on_hand }}</strong></td>
+                    <td>{{ line.unit_cost|currency }}</td>
+                    <td style="text-align: right; font-weight: bold; color: var(--nexus-primary);">{{ line.total_value|currency }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 2rem; color: var(--nexus-text-muted);">No inventory records available.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr style="font-size: 1.1rem; font-weight: 800; background: var(--nexus-bg-muted);">
+                    <td colspan="6" style="text-align: right;">Total Portfolio Valuation:</td>
+                    <td style="text-align: right; color: var(--nexus-primary);">{{ report.total_valuation|currency }}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+{% endblock %}

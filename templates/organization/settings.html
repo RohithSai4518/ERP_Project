@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Organization Settings{% endblock %}
+{% block page_title %}Organization Settings{% endblock %}
+
+{% block content %}
+<div class="org-settings-container" style="max-width: 900px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">Company Configuration</h2>
+            <p style="color: var(--nexus-text-muted); font-size: 0.85rem;">Master company profile, default tax jurisdiction, and functional branches.</p>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+            <a href="{% url 'organization:branches' %}" class="nexus-btn btn-outline">🏢 Branches</a>
+            <a href="{% url 'organization:departments' %}" class="nexus-btn btn-outline">📂 Departments</a>
+        </div>
+    </div>
+
+    <div class="nexus-card">
+        <div class="card-header">
+            <h3 class="card-title">🏢 {{ company.name }}</h3>
+        </div>
+        <div class="card-body">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;">
+                <div>
+                    <label class="form-label">Legal Name</label>
+                    <div style="font-weight: 600;">{{ company.legal_name|default:company.name }}</div>
+                </div>
+                <div>
+                    <label class="form-label">Tax / VAT Identifier</label>
+                    <div style="font-weight: 600;">{{ company.tax_id|default:"US-EIN-123456789" }}</div>
+                </div>
+                <div>
+                    <label class="form-label">Base Currency</label>
+                    <div style="font-weight: 600;">{{ company.currency.code }} ({{ company.currency.symbol }})</div>
+                </div>
+                <div>
+                    <label class="form-label">Fiscal Year Start Month</label>
+                    <div style="font-weight: 600;">January (Month 1)</div>
+                </div>
+                <div style="grid-column: span 2;">
+                    <label class="form-label">Headquarters Address</label>
+                    <div>{{ company.address }}, {{ company.city }}, {{ company.state }}, {{ company.country }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

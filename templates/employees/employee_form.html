@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if object %}Edit Employee{% else %}Onboard New Employee{% endif %}{% endblock %}
+{% block page_title %}Employee Management{% endblock %}
+
+{% block content %}
+<div class="employee-form-container" style="max-width: 900px; margin: 0 auto;">
+    <div class="nexus-card">
+        <div class="card-header">
+            <h3 class="card-title">{% if object %}✏️ Edit Employee: {{ object.get_full_name }}{% else %}➕ Onboard New Employee{% endif %}</h3>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 1rem; color: var(--nexus-primary);">1. Personal Information</h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div>
+                        <label class="form-label">First Name *</label>
+                        {{ form.first_name }}
+                    </div>
+                    <div>
+                        <label class="form-label">Middle Name</label>
+                        {{ form.middle_name }}
+                    </div>
+                    <div>
+                        <label class="form-label">Last Name *</label>
+                        {{ form.last_name }}
+                    </div>
+                    <div>
+                        <label class="form-label">Gender</label>
+                        {{ form.gender }}
+                    </div>
+                    <div>
+                        <label class="form-label">Date of Birth</label>
+                        {{ form.date_of_birth }}
+                    </div>
+                    <div>
+                        <label class="form-label">Personal Email</label>
+                        {{ form.personal_email }}
+                    </div>
+                </div>
+
+                <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 1rem; color: var(--nexus-primary);">2. Organization & Job Role</h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div>
+                        <label class="form-label">Department *</label>
+                        {{ form.department }}
+                    </div>
+                    <div>
+                        <label class="form-label">Job Position *</label>
+                        {{ form.job_position }}
+                    </div>
+                    <div>
+                        <label class="form-label">Reports To (Manager)</label>
+                        {{ form.reports_to }}
+                    </div>
+                    <div>
+                        <label class="form-label">Branch Office</label>
+                        {{ form.branch }}
+                    </div>
+                </div>
+
+                <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 1rem; color: var(--nexus-primary);">3. Employment & Compensation</h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div>
+                        <label class="form-label">Date of Joining</label>
+                        {{ form.date_of_joining }}
+                    </div>
+                    <div>
+                        <label class="form-label">Employment Type</label>
+                        {{ form.employment_type }}
+                    </div>
+                    <div>
+                        <label class="form-label">Base Monthly Salary</label>
+                        {{ form.base_salary }}
+                    </div>
+                    <div>
+                        <label class="form-label">Work Email</label>
+                        {{ form.work_email }}
+                    </div>
+                    <div>
+                        <label class="form-label">Work Phone</label>
+                        {{ form.work_phone }}
+                    </div>
+                    <div>
+                        <label class="form-label">Employment Status</label>
+                        {{ form.status }}
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+                    <a href="{% url 'employees:employee_list' %}" class="nexus-btn btn-outline">Cancel</a>
+                    <button type="submit" class="nexus-btn btn-primary">Save Employee Record</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

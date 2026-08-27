@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}My Leave Balances{% endblock %}
+{% block page_title %}My Leave Balances{% endblock %}
+
+{% block content %}
+<div class="balances-container" style="max-width: 900px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">My Annual Leave Allocations & Balances</h2>
+            <p style="color: var(--nexus-text-muted); font-size: 0.85rem;">Fiscal Year: <strong>2026</strong></p>
+        </div>
+        <a href="{% url 'leave_management:request_create' %}" class="nexus-btn btn-primary">+ Apply for Leave</a>
+    </div>
+
+    <div class="kpi-grid" style="margin-bottom: 2rem;">
+        {% for b in balances %}
+        <div class="kpi-card">
+            <div class="kpi-card-header">
+                <span class="kpi-label">{{ b.leave_type.name }}</span>
+                <span class="kpi-icon">🌴</span>
+            </div>
+            <div class="kpi-value" style="color: var(--nexus-primary);">{{ b.remaining_days }} Days</div>
+            <div class="kpi-footer">
+                <span class="kpi-subtext">Used: {{ b.used_days }} / Allocated: {{ b.allocated_days }}</span>
+            </div>
+        </div>
+        {% empty %}
+        <div class="nexus-card" style="grid-column: span 3; padding: 2rem; text-align: center; color: var(--nexus-text-muted);">
+            No leave allocations configured for your employee profile.
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+<!-- Toast Messages & Alert Container Component -->
+{% if messages %}
+<div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true">
+  {% for message in messages %}
+    <div class="toast toast-{{ message.tags|default:'info' }}" role="alert">
+      <div class="toast-icon">
+        {% if message.tags == 'success' %}✓
+        {% elif message.tags == 'error' %}⚠️
+        {% elif message.tags == 'warning' %}⚡
+        {% else %}ℹ️{% endif %}
+      </div>
+      <div class="toast-content">{{ message }}</div>
+      <button type="button" class="toast-close" onclick="this.parentElement.remove()" aria-label="Close Notification">&times;</button>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}

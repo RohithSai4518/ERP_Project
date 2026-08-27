@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ warehouse.name }} ({{ warehouse.code }}){% endblock %}
+{% block page_title %}Warehouse Facility Detail{% endblock %}
+
+{% block content %}
+<div class="warehouse-detail-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <a href="{% url 'inventory:warehouse_list' %}" class="nexus-btn btn-outline">&larr; Back to Warehouses</a>
+    </div>
+
+    <!-- Warehouse Overview Card -->
+    <div class="nexus-card" style="padding: 1.5rem; margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+                <h2 style="font-size: 1.5rem; font-weight: 700;">{{ warehouse.name }}</h2>
+                <p style="color: var(--nexus-text-muted); font-size: 0.9rem;">
+                    Code: <code>{{ warehouse.code }}</code> &bull; Manager: {{ warehouse.manager.get_full_name|default:"Unassigned" }} &bull; Branch: {{ warehouse.branch.name }}
+                </p>
+                <div style="margin-top: 0.5rem; font-size: 0.85rem;">
+                    📍 {{ warehouse.address }}, {{ warehouse.city }}, {{ warehouse.state }}, {{ warehouse.country }}
+                </div>
+            </div>
+            <div>
+                <span class="badge-status active">Operational Facility</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stock Levels in this Warehouse -->
+    <div class="nexus-card">
+        <div class="card-header">
+            <h3 class="card-title">📦 Stock Levels at {{ warehouse.name }}</h3>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            <table class="nexus-table">
+                <thead>
+                    <tr>
+                        <th>Product SKU</th>
+                        <th>Product Name</th>
+                        <th>Location</th>
+                        <th>Quantity On Hand</th>
+                        <th>Available</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stock in stock_levels %}
+                    <tr>
+                        <td><code>{{ stock.product.sku }}</code></td>
+                        <td><strong>{{ stock.product.name }}</strong></td>
+                        <td>{{ stock.location.name|default:"General Area" }}</td>
+                        <td><strong>{{ stock.quantity_on_hand }}</strong> {{ stock.product.uom.symbol }}</td>
+                        <td style="color: var(--nexus-success); font-weight: bold;">{{ stock.quantity_available }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 1.5rem; color: var(--nexus-text-muted);">No products currently stocked in this warehouse.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

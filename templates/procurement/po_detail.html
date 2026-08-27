@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% load erp_tags %}
+
+{% block title %}PO {{ po.po_number }}{% endblock %}
+{% block page_title %}Purchase Order Detail{% endblock %}
+
+{% block content %}
+<div class="po-detail-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <a href="{% url 'procurement:po_list' %}" class="nexus-btn btn-outline">&larr; Back to Purchase Orders</a>
+        <div style="display: flex; gap: 0.5rem;">
+            {% if po.status != 'received' and po.status != 'billed' %}
+            <button class="nexus-btn btn-success" onclick="document.getElementById('grnModal').style.display='block';">
+                📥 Receive Goods (GRN)
+            </button>
+            {% endif %}
+            {% if po.status != 'billed' %}
+            <form method="post" action="{% url 'procurement:po_create_bill' po.pk %}" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="nexus-btn btn-primary">🧾 Generate 3-Way Match Bill</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- PO Overview Card -->
+    <div class="nexus-card" style="padding: 1.5rem; margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <h2 style="font-size: 1.5rem; font-weight: 700;">{{ po.po_number }}</h2>
+                    <span class="badge-status active">{{ po.get_status_display }}</span>
+                </div>
+                <p style="color: var(--nexus-text-muted); font-size: 0.9rem;">
+                    Supplier: <strong>{{ po.supplier.name }}</strong> &bull; Ship To: <strong>{{ po.destination_warehouse.name }}</strong> &bull; Order Date: {{ po.order_date|date:"M d, Y" }}
+                </p>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--nexus-text-muted);">Total Order Amount</div>
+                <div style="font-size: 1.75rem; font-weight: 800; color: var(--nexus-primary);">{{ po.total_amount|currency }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PO Items Table -->
+    <div class="nexus-card">
+        <div class="card-header">
+            <h3 class="card-title">📦 Ordered Line Items</h3>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            <table class="nexus-table">
+                <thead>
+                    <tr>
+                        <th>Product SKU</th>
+                        <th>Product Name</th>
+                        <th>Ordered Qty</th>
+                        <th>Received Qty</th>
+                        <th>Billed Qty</th>
+                        <th>Unit Price</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td><code>{{ item.product.sku }}</code></td>
+                        <td><strong>{{ item.product.name }}</strong></td>
+                        <td><strong>{{ item.ordered_quantity }}</strong></td>
+                        <td style="color: var(--nexus-success); font-weight: bold;">{{ item.received_quantity }}</td>
+                        <td>{{ item.billed_quantity }}</td>
+                        <td>{{ item.unit_price|currency }}</td>
+                        <td><strong>{{ item.total_price|currency }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Goods Receipts GRNs -->
+    {% if goods_receipts %}
+    <div class="nexus-card">
+        <div class="card-header">
+            <h3 class="card-title">📥 Goods Receipt Notes (GRN)</h3>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            <table class="nexus-table">
+                <thead>
+                    <tr>
+                        <th>GRN #</th>
+                        <th>Received Date</th>
+                        <th>Delivery Note #</th>
+                        <th>Receiver</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for grn in goods_receipts %}
+                    <tr>
+                        <td><code>{{ grn.grn_number }}</code></td>
+                        <td>{{ grn.received_date|date:"M d, Y" }}</td>
+                        <td>{{ grn.supplier_delivery_note|default:"—" }}</td>
+                        <td>{{ grn.received_by.username|default:"Warehouse Staff" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- GRN Receive Modal Form -->
+    <div id="grnModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: var(--nexus-bg-surface); max-width: 600px; margin: 5rem auto; border-radius: 12px; padding: 2rem; box-shadow: var(--nexus-shadow-xl);">
+            <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem;">📥 Record Goods Receipt (GRN)</h3>
+            <form method="post" action="{% url 'procurement:po_receive' po.pk %}">
+                {% csrf_token %}
+                <div style="margin-bottom: 1rem;">
+                    <label class="form-label">Supplier Delivery Note #</label>
+                    <input type="text" name="delivery_note" class="form-control" placeholder="e.g. DN-98765">
+                </div>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <label class="form-label">Receive Quantities</label>
+                    {% for item in items %}
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                        <span>{{ item.product.sku }}: {{ item.product.name }} (Ordered: {{ item.ordered_quantity }})</span>
+                        <input type="number" name="recv_qty_{{ item.id }}" value="{{ item.ordered_quantity }}" step="0.01" class="form-control" style="width: 100px;">
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+                    <button type="button" class="nexus-btn btn-outline" onclick="document.getElementById('grnModal').style.display='none';">Cancel</button>
+                    <button type="submit" class="nexus-btn btn-success">Confirm Physical Receipt</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

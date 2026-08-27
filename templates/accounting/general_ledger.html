@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load erp_tags %}
+
+{% block title %}General Ledger{% endblock %}
+{% block page_title %}General Ledger Inquiry{% endblock %}
+
+{% block content %}
+<div class="gl-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">General Ledger Account Card</h2>
+            <p style="color: var(--nexus-text-muted); font-size: 0.85rem;">Audit chronological transactions posted to any account in the Chart of Accounts.</p>
+        </div>
+        <a href="{% url 'accounting:chart_of_accounts' %}" class="nexus-btn btn-outline">&larr; Chart of Accounts</a>
+    </div>
+
+    <!-- Account Selector Bar -->
+    <div class="nexus-card" style="padding: 1rem; margin-bottom: 1.25rem;">
+        <form method="get" style="display: flex; gap: 1rem; align-items: center;">
+            <label class="form-label" style="margin-bottom: 0;">Select Account:</label>
+            <select name="account" class="form-select" style="max-width: 400px;" onchange="this.form.submit();">
+                <option value="">Choose an account...</option>
+                {% for a in accounts %}
+                <option value="{{ a.id }}" {% if selected_account.id == a.id %}selected{% endif %}>{{ a.code }} - {{ a.name }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="nexus-btn btn-secondary">Inquire Ledger</button>
+        </form>
+    </div>
+
+    {% if selected_account %}
+    <div class="nexus-card" style="padding: 1rem; margin-bottom: 1.25rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h3 style="font-size: 1.15rem; font-weight: 700;">{{ selected_account.code }} &mdash; {{ selected_account.name }}</h3>
+                <span style="font-size: 0.85rem; color: var(--nexus-text-muted);">Classification: {{ selected_account.get_account_type_display }} ({{ selected_account.get_subtype_display }})</span>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--nexus-text-muted);">Current Net Balance</div>
+                <div style="font-size: 1.5rem; font-weight: 800; color: var(--nexus-primary);">{{ selected_account.net_balance|currency }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="nexus-table-container">
+        <table class="nexus-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Voucher #</th>
+                    <th>Reference</th>
+                    <th>Memo / Description</th>
+                    <th>Partner</th>
+                    <th style="text-align: right;">Debit (Dr)</th>
+                    <th style="text-align: right;">Credit (Cr)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for line in lines %}
+                <tr>
+                    <td>{{ line.journal_entry.entry_date|date:"M d, Y" }}</td>
+                    <td><a href="{% url 'accounting:journal_detail' line.journal_entry.pk %}"><code>{{ line.journal_entry.entry_number }}</code></a></td>
+                    <td><code>{{ line.journal_entry.reference_document|default:"—" }}</code></td>
+                    <td>{{ line.description|default:"Standard transaction entry" }}</td>
+                    <td>{{ line.partner_name|default:"—" }}</td>
+                    <td style="text-align: right;">{% if line.debit_amount > 0 %}{{ line.debit_amount|currency }}{% else %}—{% endif %}</td>
+                    <td style="text-align: right;">{% if line.credit_amount > 0 %}{{ line.credit_amount|currency }}{% else %}—{% endif %}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 2rem; color: var(--nexus-text-muted);">No entries recorded for this account.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="nexus-card" style="padding: 3rem; text-align: center; color: var(--nexus-text-muted);">
+        Please select an account from the dropdown above to view its general ledger history.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% load erp_tags %}
+
+{% block title %}{{ customer.name }} ({{ customer.customer_code }}){% endblock %}
+{% block page_title %}Customer 360&deg; Account View{% endblock %}
+
+{% block content %}
+<div class="customer-detail-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <a href="{% url 'crm:customer_list' %}" class="nexus-btn btn-outline">&larr; Back to Directory</a>
+        <div style="display: flex; gap: 0.5rem;">
+            <a href="{% url 'sales:quotation_create' %}?customer={{ customer.pk }}" class="nexus-btn btn-primary">+ New Quotation</a>
+            <a href="{% url 'crm:customer_edit' customer.pk %}" class="nexus-btn btn-secondary">✏️ Edit Account</a>
+        </div>
+    </div>
+
+    <!-- Hero Card -->
+    <div class="nexus-card" style="padding: 1.5rem; margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <h2 style="font-size: 1.5rem; font-weight: 700;">{{ customer.name }}</h2>
+                    <span class="badge-status active">Active Client</span>
+                </div>
+                <p style="color: var(--nexus-text-muted); font-size: 0.9rem;">
+                    <code>{{ customer.customer_code }}</code> &bull; Tax ID: {{ customer.tax_identifier|default:"Not specified" }} &bull; Payment Terms: {{ customer.payment_terms_days }} Days
+                </p>
+                <div style="margin-top: 0.75rem; font-size: 0.85rem; display: flex; gap: 1.5rem;">
+                    <span>📧 {{ customer.email }}</span>
+                    <span>📞 {{ customer.phone }}</span>
+                    <span>🌐 <a href="{{ customer.website }}" target="_blank">{{ customer.website }}</a></span>
+                </div>
+            </div>
+
+            <div style="text-align: right;">
+                <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--nexus-text-muted);">Credit Limit</div>
+                <div style="font-size: 1.3rem; font-weight: 700; color: var(--nexus-primary);">{{ customer.credit_limit|currency }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Commercial History Tabs & Tables -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+        <!-- Recent Orders -->
+        <div class="nexus-card">
+            <div class="card-header">
+                <h3 class="card-title">🛒 Recent Sales Orders</h3>
+            </div>
+            <div class="card-body" style="padding: 0;">
+                <table class="nexus-table">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for o in orders %}
+                        <tr>
+                            <td><code>{{ o.so_number }}</code></td>
+                            <td>{{ o.order_date|date:"M d, Y" }}</td>
+                            <td><strong>{{ o.total_amount|currency }}</strong></td>
+                            <td><span class="badge-status active">{{ o.get_status_display }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" style="text-align: center; padding: 1.5rem; color: var(--nexus-text-muted);">No sales orders recorded.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Invoices & Receivables -->
+        <div class="nexus-card">
+            <div class="card-header">
+                <h3 class="card-title">💳 Invoices & Billing</h3>
+            </div>
+            <div class="card-body" style="padding: 0;">
+                <table class="nexus-table">
+                    <thead>
+                        <tr>
+                            <th>Invoice #</th>
+                            <th>Date</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for inv in invoices %}
+                        <tr>
+                            <td><code>{{ inv.invoice_number }}</code></td>
+                            <td>{{ inv.invoice_date|date:"M d, Y" }}</td>
+                            <td><strong>{{ inv.total_amount|currency }}</strong></td>
+                            <td>
+                                {% if inv.status == 'paid' %}
+                                <span class="badge-status active">Paid</span>
+                                {% else %}
+                                <span class="badge-status pending">{{ inv.get_status_display }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" style="text-align: center; padding: 1.5rem; color: var(--nexus-text-muted);">No invoices billed yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+<!-- Reusable Confirmation Dialog Modal Component -->
+<div class="modal-backdrop" id="confirmModal" style="display: none;" aria-hidden="true" role="dialog">
+  <div class="modal-dialog modal-sm">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="confirmModalTitle">Confirm Action</h3>
+        <button type="button" class="close-btn" onclick="NexusApp.closeModal('confirmModal')" aria-label="Close Dialog">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmModalMessage">Are you sure you want to proceed with this operation? This transaction cannot be undone.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="NexusApp.closeModal('confirmModal')">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmModalActionButton">Proceed</button>
+      </div>
+    </div>
+  </div>
+</div>

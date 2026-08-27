@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% load erp_tags %}
+
+{% block title %}{{ product.name }} ({{ product.sku }}){% endblock %}
+{% block page_title %}Product Master Record{% endblock %}
+
+{% block content %}
+<div class="product-detail-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <a href="{% url 'products:product_list' %}" class="nexus-btn btn-outline">&larr; Back to Catalog</a>
+        <div style="display: flex; gap: 0.5rem;">
+            <a href="{% url 'products:product_edit' product.pk %}" class="nexus-btn btn-secondary">✏️ Edit Product</a>
+        </div>
+    </div>
+
+    <!-- Product Summary Card -->
+    <div class="nexus-card" style="padding: 1.5rem; margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <h2 style="font-size: 1.5rem; font-weight: 700;">{{ product.name }}</h2>
+                    <span class="badge-status active">{{ product.get_status_display }}</span>
+                </div>
+                <p style="color: var(--nexus-text-muted); font-size: 0.9rem;">
+                    SKU: <code>{{ product.sku }}</code> &bull; Barcode: <code>{{ product.barcode|default:"N/A" }}</code> &bull; Category: {{ product.category.name|default:"General" }}
+                </p>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--nexus-text-muted);">Standard Selling Price</div>
+                <div style="font-size: 1.75rem; font-weight: 800; color: var(--nexus-primary);">{{ product.selling_price|currency }}</div>
+                <div style="font-size: 0.85rem; color: var(--nexus-text-muted);">Cost: {{ product.cost_price|currency }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inventory Stock Matrix across Warehouses -->
+    <div class="nexus-card">
+        <div class="card-header">
+            <h3 class="card-title">🏬 Current Inventory by Warehouse</h3>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            <table class="nexus-table">
+                <thead>
+                    <tr>
+                        <th>Warehouse</th>
+                        <th>Location / Aisle</th>
+                        <th>Quantity on Hand</th>
+                        <th>Reserved</th>
+                        <th>Available</th>
+                        <th>Reorder Point</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stock in stock_levels %}
+                    <tr>
+                        <td><strong>{{ stock.warehouse.name }}</strong> ({{ stock.warehouse.code }})</td>
+                        <td>{{ stock.location.name|default:"General Floor" }}</td>
+                        <td><strong>{{ stock.quantity_on_hand }}</strong> {{ product.uom.symbol }}</td>
+                        <td>{{ stock.quantity_reserved }}</td>
+                        <td style="color: var(--nexus-success); font-weight: bold;">{{ stock.quantity_available }}</td>
+                        <td>{{ stock.reorder_point }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 1.5rem; color: var(--nexus-text-muted);">No stock recorded in warehouses.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

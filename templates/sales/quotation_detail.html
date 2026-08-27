@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load erp_tags %}
+
+{% block title %}Quotation {{ quotation.quotation_number }}{% endblock %}
+{% block page_title %}Sales Quotation Detail{% endblock %}
+
+{% block content %}
+<div class="quotation-detail-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <a href="{% url 'sales:quotation_list' %}" class="nexus-btn btn-outline">&larr; Back to Quotations</a>
+        <div style="display: flex; gap: 0.5rem;">
+            {% if quotation.status != 'converted' %}
+            <form method="post" action="{% url 'sales:quotation_convert' quotation.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="nexus-btn btn-success">⚡ Convert to Confirmed Sales Order</button>
+            </form>
+            {% endif %}
+            <button onclick="window.print();" class="nexus-btn btn-secondary">🖨️ Print Quote</button>
+        </div>
+    </div>
+
+    <!-- Quotation Card -->
+    <div class="nexus-card" style="padding: 2rem; margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem; border-bottom: 1px solid var(--nexus-border); padding-bottom: 1.5rem;">
+            <div>
+                <h1 style="font-size: 1.5rem; font-weight: 800; color: var(--nexus-primary);">{{ erp_company.name }}</h1>
+                <p style="font-size: 0.85rem; color: var(--nexus-text-muted);">{{ erp_company.address }}, {{ erp_company.city }}</p>
+                <div style="margin-top: 0.75rem; font-size: 1.1rem; font-weight: 700;">SALES QUOTATION</div>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-size: 1.25rem; font-weight: 800;">{{ quotation.quotation_number }}</div>
+                <div style="font-size: 0.85rem; color: var(--nexus-text-muted);">Date: {{ quotation.quotation_date|date:"M d, Y" }}</div>
+                <div style="font-size: 0.85rem; color: var(--nexus-text-muted);">Valid Until: {{ quotation.valid_until_date|date:"M d, Y" }}</div>
+                <div style="margin-top: 0.5rem;"><span class="badge-status active">{{ quotation.get_status_display }}</span></div>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+            <div>
+                <h4 style="font-size: 0.8rem; text-transform: uppercase; color: var(--nexus-text-muted); margin-bottom: 0.5rem;">Quote Prepared For:</h4>
+                <div style="font-weight: 700; font-size: 1.1rem;">{{ quotation.customer.name }}</div>
+                <div>{{ quotation.customer.email }}</div>
+                <div>{{ quotation.customer.phone }}</div>
+            </div>
+            <div>
+                <h4 style="font-size: 0.8rem; text-transform: uppercase; color: var(--nexus-text-muted); margin-bottom: 0.5rem;">Sales Representative:</h4>
+                <div><strong>{{ quotation.sales_rep.get_full_name|default:quotation.sales_rep.username }}</strong></div>
+                <div>Payment Terms: {{ quotation.payment_terms_days }} Days</div>
+            </div>
+        </div>
+
+        <!-- Quoted Line Items -->
+        <table class="nexus-table" style="margin-bottom: 1.5rem;">
+            <thead>
+                <tr>
+                    <th>Product SKU</th>
+                    <th>Description</th>
+                    <th>Qty</th>
+                    <th>Unit Price</th>
+                    <th>Tax %</th>
+                    <th style="text-align: right;">Total Price</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td><code>{{ item.product.sku }}</code></td>
+                    <td><strong>{{ item.product.name }}</strong></td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ item.unit_price|currency }}</td>
+                    <td>{{ item.tax_percent }}%</td>
+                    <td style="text-align: right; font-weight: bold;">{{ item.total_price|currency }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="5" style="text-align: right; font-weight: 600;">Subtotal:</td>
+                    <td style="text-align: right;">{{ quotation.subtotal|currency }}</td>
+                </tr>
+                <tr>
+                    <td colspan="5" style="text-align: right; font-weight: 600;">Tax Amount:</td>
+                    <td style="text-align: right;">{{ quotation.tax_amount|currency }}</td>
+                </tr>
+                <tr style="font-size: 1.1rem; font-weight: 800; background: var(--nexus-bg-muted);">
+                    <td colspan="5" style="text-align: right;">Grand Total:</td>
+                    <td style="text-align: right; color: var(--nexus-primary);">{{ quotation.total_amount|currency }}</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <!-- Terms & Conditions -->
+        <div style="font-size: 0.8rem; color: var(--nexus-text-muted); border-top: 1px solid var(--nexus-border); padding-top: 1rem;">
+            <strong>Terms & Conditions:</strong>
+            <p>{{ quotation.terms_and_conditions }}</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

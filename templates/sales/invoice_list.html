@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load erp_tags %}
+
+{% block title %}Customer Invoices{% endblock %}
+{% block page_title %}Customer Invoices (A/R){% endblock %}
+
+{% block content %}
+<div class="invoices-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">Customer Invoices & Accounts Receivable</h2>
+            <p style="color: var(--nexus-text-muted); font-size: 0.85rem;">Total Outstanding Receivables: <strong style="color: var(--nexus-danger);">{{ total_receivables|currency }}</strong></p>
+        </div>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="nexus-card" style="padding: 1rem; margin-bottom: 1.25rem;">
+        <form method="get" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Search invoice #, customer..." class="form-control" style="max-width: 320px;">
+            <select name="status" class="form-select" style="max-width: 200px;">
+                <option value="">All Statuses</option>
+                {% for code, label in statuses %}
+                <option value="{{ code }}" {% if request.GET.status == code %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="nexus-btn btn-secondary">Filter</button>
+        </form>
+    </div>
+
+    <div class="nexus-table-container">
+        <table class="nexus-table">
+            <thead>
+                <tr>
+                    <th>Invoice #</th>
+                    <th>Customer Name</th>
+                    <th>Invoice Date</th>
+                    <th>Due Date</th>
+                    <th>Total Amount</th>
+                    <th>Paid Amount</th>
+                    <th>Balance Due</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for inv in invoices %}
+                <tr>
+                    <td><code>{{ inv.invoice_number }}</code></td>
+                    <td><strong>{{ inv.customer.name }}</strong></td>
+                    <td>{{ inv.invoice_date|date:"M d, Y" }}</td>
+                    <td>
+                        {{ inv.due_date|date:"M d, Y" }}
+                        {% if inv.is_overdue %}
+                        <span style="color: var(--nexus-danger); font-size: 0.75rem; font-weight: bold;">(Overdue)</span>
+                        {% endif %}
+                    </td>
+                    <td><strong>{{ inv.total_amount|currency }}</strong></td>
+                    <td>{{ inv.paid_amount|currency }}</td>
+                    <td style="color: var(--nexus-danger); font-weight: bold;">{{ inv.balance_due|currency }}</td>
+                    <td>
+                        {% if inv.status == 'paid' %}
+                        <span class="badge-status active">Paid</span>
+                        {% elif inv.status == 'partially_paid' %}
+                        <span class="badge-status pending">Partial</span>
+                        {% elif inv.status == 'overdue' %}
+                        <span class="badge-status void">Overdue</span>
+                        {% else %}
+                        <span class="badge-status draft">{{ inv.get_status_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'sales:invoice_detail' inv.pk %}" class="nexus-btn btn-outline btn-sm">Inspect Bill</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" style="text-align: center; padding: 2rem; color: var(--nexus-text-muted);">No invoices found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

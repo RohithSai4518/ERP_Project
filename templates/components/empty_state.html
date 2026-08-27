@@ -1,0 +1,11 @@
+<!-- Empty State Graphic & CTA Component -->
+<div class="empty-state">
+  <div class="empty-icon">{{ empty_icon|default:'📭' }}</div>
+  <h3 class="empty-title">{{ empty_title|default:'No Records Found' }}</h3>
+  <p class="empty-description">{{ empty_message|default:'There are no items matching your filter criteria. Create a new record or adjust your search filters.' }}</p>
+  {% if cta_url and cta_label %}
+    <div class="empty-actions">
+      <a href="{{ cta_url }}" class="btn btn-primary">{{ cta_label }}</a>
+    </div>
+  {% endif %}
+</div>

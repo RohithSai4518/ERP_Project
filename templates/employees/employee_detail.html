@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% load erp_tags %}
+
+{% block title %}{{ employee.get_full_name }} ({{ employee.employee_number }}){% endblock %}
+{% block page_title %}Employee 360&deg; View{% endblock %}
+
+{% block content %}
+<div class="employee-detail-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <a href="{% url 'employees:employee_list' %}" class="nexus-btn btn-outline">&larr; Back to Directory</a>
+        <div style="display: flex; gap: 0.5rem;">
+            <a href="{% url 'employees:employee_edit' employee.pk %}" class="nexus-btn btn-secondary">✏️ Edit Details</a>
+        </div>
+    </div>
+
+    <!-- Employee Hero Card -->
+    <div class="nexus-card" style="padding: 1.5rem; margin-bottom: 1.5rem;">
+        <div style="display: flex; gap: 1.5rem; align-items: center;">
+            <div style="width: 80px; height: 80px; border-radius: 50%; background: #2563eb; color: #fff; font-size: 2.2rem; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                {{ employee.first_name|slice:":1"|upper }}
+            </div>
+            <div style="flex: 1;">
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <h2 style="font-size: 1.5rem; font-weight: 700;">{{ employee.get_full_name }}</h2>
+                    <span class="badge-status active">{{ employee.get_status_display }}</span>
+                </div>
+                <p style="color: var(--nexus-text-muted); font-size: 0.9rem;">
+                    <code>{{ employee.employee_number }}</code> &bull; {{ employee.job_position.title|default:"Staff" }} &bull; {{ employee.department.name|default:"General" }}
+                </p>
+                <div style="margin-top: 0.5rem; font-size: 0.85rem; display: flex; gap: 1.5rem;">
+                    <span>📧 {{ employee.work_email }}</span>
+                    <span>📞 {{ employee.work_phone|default:employee.mobile_phone|default:"No phone" }}</span>
+                    <span>📅 Joined: {{ employee.date_of_joining|date:"M d, Y" }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grid: History, Contacts, Salary -->
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem;">
+        <div>
+            <!-- Career & Position History -->
+            <div class="nexus-card">
+                <div class="card-header">
+                    <h3 class="card-title">📜 Career & Transfer History</h3>
+                </div>
+                <div class="card-body">
+                    {% for h in history %}
+                    <div style="padding: 0.75rem 0; border-bottom: 1px solid var(--nexus-border-light);">
+                        <strong>{{ h.get_event_type_display }}</strong> &mdash; {{ h.effective_date|date:"M d, Y" }}
+                        <div style="font-size: 0.8rem; color: var(--nexus-text-muted);">{{ h.remarks|default:"Standard transition" }}</div>
+                    </div>
+                    {% empty %}
+                    <p style="color: var(--nexus-text-muted);">No promotion or transfer history logged.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Emergency Contacts -->
+            <div class="nexus-card">
+                <div class="card-header">
+                    <h3 class="card-title">🚨 Emergency Contacts</h3>
+                </div>
+                <div class="card-body">
+                    {% for c in contacts %}
+                    <div style="padding: 0.5rem 0; border-bottom: 1px solid var(--nexus-border-light);">
+                        <strong>{{ c.name }}</strong> ({{ c.relationship }}) &mdash; 📞 {{ c.phone_primary }}
+                    </div>
+                    {% empty %}
+                    <p style="color: var(--nexus-text-muted);">No emergency contacts on file.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <!-- Reporting Manager & Basic Salary -->
+            <div class="nexus-card">
+                <div class="card-header">
+                    <h3 class="card-title">👔 Reporting Line</h3>
+                </div>
+                <div class="card-body">
+                    <label class="form-label">Direct Manager</label>
+                    <div style="font-weight: 600; margin-bottom: 1rem;">
+                        {{ employee.reports_to.get_full_name|default:"Reports to CEO / Exec" }}
+                    </div>
+
+                    <label class="form-label">Base Compensation</label>
+                    <div style="font-size: 1.25rem; font-weight: 700; color: var(--nexus-success);">
+                        {{ employee.base_salary|currency }} / month
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

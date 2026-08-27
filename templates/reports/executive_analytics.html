@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}Executive Analytics{% endblock %}
+{% block page_title %}Executive Analytics{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <div>
+            <h1>Executive Analytics</h1>
+            <p class="text-muted">Forward-looking signals across cash, revenue, inventory, suppliers, and workforce.</p>
+        </div>
+        <a href="{% url 'reports:executive_analytics_api' %}" class="nexus-btn btn-outline">Download JSON snapshot</a>
+    </div>
+
+    <div class="kpi-grid">
+        <div class="kpi-card stat-success"><span class="kpi-label">Projected Closing Cash</span><strong class="kpi-value">${{ snapshot.cash_flow.projected_closing_cash|floatformat:2 }}</strong><span class="kpi-subtext">90-day forecast</span></div>
+        <div class="kpi-card stat-info"><span class="kpi-label">Weighted Pipeline</span><strong class="kpi-value">${{ snapshot.sales_funnel.weighted_pipeline|floatformat:2 }}</strong><span class="kpi-subtext">Probability adjusted</span></div>
+        <div class="kpi-card stat-warning"><span class="kpi-label">Open Reorder Alerts</span><strong class="kpi-value">{{ snapshot.inventory.reorder_recommendations|length }}</strong><span class="kpi-subtext">Needs planning review</span></div>
+        <div class="kpi-card stat-danger"><span class="kpi-label">Attendance Today</span><strong class="kpi-value">{{ snapshot.workforce.attendance_rate|floatformat:0 }}%</strong><span class="kpi-subtext">{{ snapshot.workforce.present_today }} of {{ snapshot.workforce.headcount }} present</span></div>
+    </div>
+
+    <div class="dashboard-charts-grid">
+        <section class="nexus-card"><div class="card-header"><h2 class="card-title">Cash movement forecast</h2></div><div class="card-body"><table class="nexus-table"><thead><tr><th>Date</th><th>Source</th><th>Amount</th></tr></thead><tbody>{% for item in snapshot.cash_flow.inflows %}<tr><td>{{ item.date }}</td><td>{{ item.source|title }}</td><td class="text-success">+${{ item.amount|floatformat:2 }}</td></tr>{% endfor %}{% for item in snapshot.cash_flow.outflows %}<tr><td>{{ item.date }}</td><td>{{ item.source|title }}</td><td class="text-danger">-${{ item.amount|floatformat:2 }}</td></tr>{% empty %}<tr><td colspan="3">No forecasted movements in the selected horizon.</td></tr>{% endfor %}</tbody></table></div></section>
+        <section class="nexus-card"><div class="card-header"><h2 class="card-title">Sales funnel</h2></div><div class="card-body"><table class="nexus-table"><thead><tr><th>Stage</th><th>Deals</th><th>Pipeline</th></tr></thead><tbody>{% for stage in snapshot.sales_funnel.stages %}<tr><td>{{ stage.stage }}</td><td>{{ stage.count }}</td><td>${{ stage.amount|floatformat:2 }}</td></tr>{% empty %}<tr><td colspan="3">No opportunity stages configured.</td></tr>{% endfor %}</tbody></table></div></section>
+    </div>
+
+    <div class="dashboard-charts-grid">
+        <section class="nexus-card"><div class="card-header"><h2 class="card-title">Replenishment recommendations</h2></div><div class="card-body"><table class="nexus-table"><thead><tr><th>SKU</th><th>Warehouse</th><th>Available</th><th>Recommended</th><th>Priority</th></tr></thead><tbody>{% for item in snapshot.inventory.reorder_recommendations|slice:':10' %}<tr><td>{{ item.sku }}</td><td>{{ item.warehouse }}</td><td>{{ item.available|floatformat:2 }}</td><td>{{ item.recommended_quantity|floatformat:2 }}</td><td>{{ item.priority|title }}</td></tr>{% empty %}<tr><td colspan="5">Stock levels are currently healthy.</td></tr>{% endfor %}</tbody></table></div></section>
+        <section class="nexus-card"><div class="card-header"><h2 class="card-title">Supplier scorecards</h2></div><div class="card-body"><table class="nexus-table"><thead><tr><th>Supplier</th><th>Orders</th><th>Score</th><th>Rating</th></tr></thead><tbody>{% for supplier in snapshot.suppliers|slice:':10' %}<tr><td>{{ supplier.supplier }}</td><td>{{ supplier.purchase_orders }}</td><td>{{ supplier.score|floatformat:2 }}</td><td>{{ supplier.rating|title }}</td></tr>{% empty %}<tr><td colspan="4">No active suppliers available.</td></tr>{% endfor %}</tbody></table></div></section>
+    </div>
+</div>
+{% endblock %}

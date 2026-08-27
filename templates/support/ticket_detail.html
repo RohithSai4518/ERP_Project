@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Ticket {{ ticket.ticket_number }} - {{ ticket.subject }}{% endblock %}
+{% block page_title %}Support Ticket Resolution{% endblock %}
+
+{% block content %}
+<div class="ticket-detail-container" style="max-width: 900px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <a href="{% url 'support:ticket_list' %}" class="nexus-btn btn-outline">&larr; Back to Tickets</a>
+        <div style="display: flex; gap: 0.5rem;">
+            {% if ticket.status != 'resolved' and ticket.status != 'closed' %}
+            <button class="nexus-btn btn-success" onclick="document.getElementById('resolveModal').style.display='block';">✓ Resolve Ticket</button>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Ticket Summary Card -->
+    <div class="nexus-card" style="padding: 1.5rem; margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <h2 style="font-size: 1.4rem; font-weight: 700;">{{ ticket.subject }}</h2>
+                    <span class="badge-status active">{{ ticket.get_status_display }}</span>
+                </div>
+                <p style="color: var(--nexus-text-muted); font-size: 0.9rem;">
+                    <code>{{ ticket.ticket_number }}</code> &bull; Customer: <strong>{{ ticket.customer.name|default:ticket.contact_name }}</strong> &bull; Priority: {{ ticket.get_priority_display }}
+                </p>
+                <div style="margin-top: 0.75rem; font-size: 0.85rem; color: var(--nexus-text-muted);">
+                    Contact: {{ ticket.contact_email }} &bull; Phone: {{ ticket.contact_phone|default:"None" }}
+                </div>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--nexus-text-muted);">SLA Resolution Target</div>
+                <div style="font-size: 1rem; font-weight: 700; color: {% if ticket.is_overdue %}var(--nexus-danger){% else %}var(--nexus-primary){% endif %};">
+                    {{ ticket.sla_due_at|date:"M d, H:i" }}
+                </div>
+            </div>
+        </div>
+        <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--nexus-border); font-size: 0.9rem;">
+            <strong>Initial Problem Description:</strong>
+            <p style="margin-top: 0.25rem;">{{ ticket.description }}</p>
+        </div>
+    </div>
+
+    <!-- Conversation Thread -->
+    <div class="nexus-card">
+        <div class="card-header">
+            <h3 class="card-title">💬 Message Thread &amp; Resolution History</h3>
+        </div>
+        <div class="card-body">
+            {% for c in comments %}
+            <div style="margin-bottom: 1rem; padding: 1rem; border-radius: 8px; background: {% if c.is_internal_note %}#fef3c7{% else %}var(--nexus-bg-muted){% endif %};">
+                <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 0.5rem;">
+                    <strong>{{ c.author_name }} {% if c.is_internal_note %}<span style="color: #b45309;">(INTERNAL NOTE)</span>{% endif %}</strong>
+                    <span style="color: var(--nexus-text-muted);">{{ c.created_at|date:"M d, Y H:i" }}</span>
+                </div>
+                <p style="font-size: 0.9rem;">{{ c.message }}</p>
+            </div>
+            {% empty %}
+            <p style="color: var(--nexus-text-muted); text-align: center; padding: 1rem;">No conversation messages yet.</p>
+            {% endfor %}
+
+            <!-- Add Response Form -->
+            <form method="post" action="{% url 'support:add_comment' ticket.pk %}" style="margin-top: 1.5rem; border-top: 1px solid var(--nexus-border); padding-top: 1.5rem;">
+                {% csrf_token %}
+                <div style="margin-bottom: 1rem;">
+                    <label class="form-label">Post a Message or Agent Note</label>
+                    {{ comment_form.message }}
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <label style="font-size: 0.85rem; display: flex; align-items: center; gap: 0.4rem; cursor: pointer;">
+                        {{ comment_form.is_internal_note }} Internal Agent Note (Private)
+                    </label>
+                    <button type="submit" class="nexus-btn btn-primary">Post Message</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Resolve Modal -->
+    <div id="resolveModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: var(--nexus-bg-surface); max-width: 500px; margin: 5rem auto; border-radius: 12px; padding: 2rem; box-shadow: var(--nexus-shadow-xl);">
+            <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem;">✓ Resolve Support Ticket</h3>
+            <form method="post" action="{% url 'support:resolve_ticket' ticket.pk %}">
+                {% csrf_token %}
+                <div style="margin-bottom: 1.5rem;">
+                    <label class="form-label">Resolution Summary *</label>
+                    <textarea name="resolution_notes" class="form-control" rows="4" required placeholder="Describe how the customer issue was resolved..."></textarea>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+                    <button type="button" class="nexus-btn btn-outline" onclick="document.getElementById('resolveModal').style.display='none';">Cancel</button>
+                    <button type="submit" class="nexus-btn btn-success">Confirm Ticket Resolution</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

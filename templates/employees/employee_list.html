@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}Employee Directory{% endblock %}
+{% block page_title %}Employee Directory{% endblock %}
+
+{% block content %}
+<div class="employees-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">Human Resources Employee Directory</h2>
+            <p style="color: var(--nexus-text-muted); font-size: 0.85rem;">Total Staff: <strong>{{ total_employees }}</strong></p>
+        </div>
+        <div style="display: flex; gap: 0.75rem;">
+            <a href="{% url 'employees:org_chart' %}" class="nexus-btn btn-outline">🌳 View Org Chart</a>
+            <a href="{% url 'employees:employee_create' %}" class="nexus-btn btn-primary">+ Onboard Employee</a>
+        </div>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="nexus-card" style="padding: 1rem; margin-bottom: 1.25rem;">
+        <form method="get" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Search ID, name, email, job title..." class="form-control" style="max-width: 320px;">
+            <select name="department" class="form-select" style="max-width: 220px;">
+                <option value="">All Departments</option>
+                {% for d in departments %}
+                <option value="{{ d.id }}" {% if request.GET.department == d.id|stringformat:"s" %}selected{% endif %}>{{ d.name }}</option>
+                {% endfor %}
+            </select>
+            <select name="status" class="form-select" style="max-width: 180px;">
+                <option value="">All Statuses</option>
+                <option value="active" {% if request.GET.status == 'active' %}selected{% endif %}>Active</option>
+                <option value="on_leave" {% if request.GET.status == 'on_leave' %}selected{% endif %}>On Leave</option>
+                <option value="terminated" {% if request.GET.status == 'terminated' %}selected{% endif %}>Terminated</option>
+            </select>
+            <button type="submit" class="nexus-btn btn-secondary">Filter</button>
+        </form>
+    </div>
+
+    <div class="nexus-table-container">
+        <table class="nexus-table">
+            <thead>
+                <tr>
+                    <th>Emp ID</th>
+                    <th>Full Name</th>
+                    <th>Department</th>
+                    <th>Job Title</th>
+                    <th>Work Email</th>
+                    <th>Hire Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for emp in employees %}
+                <tr>
+                    <td><code>{{ emp.employee_number }}</code></td>
+                    <td>
+                        <a href="{% url 'employees:employee_detail' emp.pk %}" style="font-weight: 600;">
+                            {{ emp.get_full_name }}
+                        </a>
+                    </td>
+                    <td>{{ emp.department.name|default:"—" }}</td>
+                    <td>{{ emp.job_position.title|default:"—" }}</td>
+                    <td>{{ emp.work_email }}</td>
+                    <td>{{ emp.date_of_joining|date:"M d, Y" }}</td>
+                    <td>
+                        {% if emp.status == 'active' %}
+                        <span class="badge-status active">Active</span>
+                        {% elif emp.status == 'on_leave' %}
+                        <span class="badge-status pending">On Leave</span>
+                        {% else %}
+                        <span class="badge-status void">{{ emp.get_status_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'employees:employee_detail' emp.pk %}" class="nexus-btn btn-outline btn-sm">View 360&deg;</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" style="text-align: center; padding: 2rem; color: var(--nexus-text-muted);">No employees found matching criteria.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
