@@ -1,0 +1,13 @@
+# Nexus ERP - Production Dependencies
+# All dependencies strictly verified against license whitelist:
+# ZERO GPL / ZERO Apache-2.0 dependencies. Strictly BSD / MIT / ISC / PSF permissive.
+
+Django>=5.1.0,<6.2.0            # BSD-3-Clause
+djangorestframework>=3.15.0      # BSD-3-Clause
+python-dotenv>=1.0.0            # BSD-3-Clause
+pillow>=10.4.0                  # HPND (MIT-like permissive)
+tabulate>=0.9.0                 # MIT
+pytest>=8.0.0                   # MIT
+pytest-django>=4.8.0            # BSD-3-Clause
+sqlparse>=0.5.0                 # BSD-3-Clause
+asgiref>=3.8.0                  # BSD-3-Clause
