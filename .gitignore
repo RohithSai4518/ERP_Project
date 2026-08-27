@@ -32,6 +32,7 @@ nexus_erp.sqlite3
 media/
 staticfiles/
 static_root/
+logs/
 
 # Environment files with secrets (NEVER COMMIT)
 .env
